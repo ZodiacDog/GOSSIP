@@ -69,6 +69,12 @@ Gossip is a **universal integration layer** for AI conversations. It creates por
 
 ### Python Integration
 
+```bash
+pip install -e ".[dev]"   # or: pip install pytest && PYTHONPATH=. python -m pytest -q
+python -m pytest -q
+python gossip.py info DEMO_this_conversation.gossip.txt
+```
+
 ```python
 from gossip import Gossip
 
