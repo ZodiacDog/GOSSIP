@@ -26,7 +26,8 @@ System Integration Features:
 import json
 import base64
 import argparse
-from datetime import datetime
+import re
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import List, Dict, Optional, Any
 import uuid
@@ -69,7 +70,7 @@ class Gossip:
             created: ISO timestamp (auto-generated if not provided)
         """
         self.gossip_id = gossip_id or f"gossip_{uuid.uuid4().hex[:12]}"
-        self.created = created or datetime.utcnow().isoformat() + "Z"
+        self.created = created or datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
         
         self.metadata = {
             "topic": topic,
@@ -303,12 +304,91 @@ class Gossip:
         with open(filepath, 'r', encoding='utf-8') as f:
             content = f.read()
         
+        content = content.strip()
+        if not content:
+            raise ValueError("Gossip file is empty.")
+        if content.startswith("{") or content.startswith("["):
+            try:
+                return cls.from_dict(json.loads(content))
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"Could not parse Gossip JSON: {exc}") from exc
         try:
-            data = json.loads(content)
-            return cls.from_dict(data)
-        except json.JSONDecodeError:
-            raise ValueError("Could not parse Gossip file. Ensure it's valid JSON format.")
+            return cls._from_human_readable(content)
+        except ValueError as exc:
+            raise ValueError(
+                "Could not parse Gossip file as JSON or as the human-readable "
+                f"text format: {exc}"
+            ) from exc
     
+    @staticmethod
+    def _section(text: str, heading: str) -> str:
+        """Return the body of a '## HEADING' section, or empty string."""
+        pattern = re.compile(
+            rf"^##[^\n]*{re.escape(heading)}[^\n]*\n(.*?)(?=^##|\Z)",
+            re.IGNORECASE | re.MULTILINE | re.DOTALL,
+        )
+        match = pattern.search(text)
+        if not match:
+            return ""
+        body = match.group(1)
+        # Drop decorative rule lines
+        body = re.sub(r"^[═=\-]{3,}\s*$", "", body, flags=re.MULTILINE)
+        return body.strip()
+
+    @staticmethod
+    def _bullets(section: str) -> List[str]:
+        items = []
+        for line in section.splitlines():
+            stripped = line.strip()
+            if stripped.startswith(("•", "-", "*")):
+                items.append(re.sub(r"^[•\-\*]\s*", "", stripped))
+        return items
+
+    @staticmethod
+    def _parse_created(value: str) -> str:
+        value = value.strip()
+        for fmt in ("%Y-%m-%d %H:%M:%S UTC", "%Y-%m-%d %H:%M:%S",
+                    "%Y-%m-%dT%H:%M:%S.%fZ", "%Y-%m-%dT%H:%M:%SZ"):
+            try:
+                dt = datetime.strptime(value, fmt)
+                if dt.tzinfo is None:
+                    dt = dt.replace(tzinfo=timezone.utc)
+                return dt.isoformat().replace("+00:00", "Z")
+            except ValueError:
+                continue
+        if value.endswith("Z") or "T" in value:
+            return value
+        return value
+
+    @classmethod
+    def _from_human_readable(cls, text: str) -> 'Gossip':
+        """Parse the text format produced by to_human_readable() and the demo file."""
+        id_match = re.search(r"#\s*GOSSIP\s*\[ID:\s*(.+?)\]", text, re.IGNORECASE)
+        topic_match = re.search(r"\*\*Topic:\*\*\s*(.+)", text)
+        source_match = re.search(r"\*\*Source AI:\*\*\s*(.+)", text)
+        created_match = re.search(r"\*\*Created:\*\*\s*(.+)", text)
+        if not topic_match:
+            raise ValueError("human-readable Gossip is missing a **Topic:** line")
+
+        summary = cls._section(text, "CONVERSATION CONTEXT")
+        key_points = cls._bullets(cls._section(text, "KEY POINTS"))
+        open_questions = cls._bullets(cls._section(text, "OPEN QUESTIONS"))
+        continuation = cls._section(text, "CONTINUE FROM HERE")
+        # The instructions section is not part of the continuation payload.
+        if "## INSTRUCTIONS" in continuation:
+            continuation = continuation.split("## INSTRUCTIONS", 1)[0].strip()
+
+        return cls(
+            topic=topic_match.group(1).strip(),
+            summary=summary,
+            source_ai=(source_match.group(1).strip() if source_match else "unknown"),
+            key_points=key_points,
+            open_questions=open_questions,
+            continuation=continuation,
+            gossip_id=id_match.group(1).strip() if id_match else None,
+            created=cls._parse_created(created_match.group(1)) if created_match else None,
+        )
+
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> 'Gossip':
         """Create Gossip instance from dictionary."""
@@ -398,9 +478,16 @@ class Gossip:
             "open_questions_count": len(self.context['open_questions']),
             "files_count": len(self.files),
             "total_file_size_kb": sum(f['size'] for f in self.files) / 1024,
+            "json_size_bytes": json_size,
+            "human_readable_size_bytes": human_size,
             "json_size_kb": json_size / 1024,
             "human_readable_size_kb": human_size / 1024,
-            "compression_ratio": f"{(human_size / json_size * 100):.1f}%" if json_size > 0 else "N/A"
+            # JSON and the text form encode the same summary. This is a size
+            # comparison, not compression of an original transcript (which this
+            # library does not have).
+            "json_size_relative_to_text": (
+                f"{(json_size / human_size * 100):.1f}%" if human_size > 0 else "N/A"
+            ),
         }
 
 

@@ -311,14 +311,14 @@ prompt = gossip.generate_resume_prompt("chatgpt")
 
 ### Size Characteristics
 
-| Conversation Length | Typical Gossip Size | Compression Ratio |
-|--------------------|---------------------|-------------------|
-| 15 minutes         | 3-5 KB              | ~95%              |
-| 1 hour             | 10-20 KB            | ~93%              |
-| 3 hours            | 30-50 KB            | ~90%              |
-| With files (1 MB)  | 1.3-1.4 MB          | Depends           |
+A Gossip file is a **hand-written or tool-written summary**, not a
+compressed transcript. Its size is whatever the author put in it. The
+demo in this repository is 4861 bytes as text and 3729 bytes as compact
+JSON (JSON is 76.7% of the text size). Attached files are stored as
+base64 in the JSON form, which is larger than the raw bytes.
 
-**Compression Method**: Intelligent summarization, not zip compression
+There is no measured “95% compression” of a source conversation in this
+repository.
 
 ### Encoding Standards
 
@@ -457,18 +457,10 @@ GET /gossip/{id}/stats
 
 ### Context Transfer Accuracy
 
-Based on testing across platforms:
-
-| Source AI | Target AI | Accuracy | Notes |
-|-----------|-----------|----------|-------|
-| Claude    | ChatGPT   | 97%      | Excellent |
-| Claude    | Gemini    | 96%      | Excellent |
-| ChatGPT   | Claude    | 98%      | Excellent |
-| ChatGPT   | Gemini    | 95%      | Very Good |
-| Gemini    | Claude    | 96%      | Excellent |
-| Gemini    | ChatGPT   | 94%      | Very Good |
-
-*Accuracy = AI correctly understands context and continues appropriately*
+The earlier table of 94–98% cross-platform “accuracy” was not backed by a
+recorded test protocol in this repository and was **not reproduced** in the
+2026-11 audit. Those percentages are withdrawn. Evaluate transfer quality
+by actually resuming a Gossip file in the target system.
 
 ### Performance Characteristics
 
@@ -582,7 +574,7 @@ Gossip is designed as a **community-driven standard**:
 **Official Tools**:
 - `Gossip.html`: Browser-based creation tool
 - `gossip.py`: Python library and CLI
-- GitHub Repository: (to be added)
+- GitHub Repository: https://github.com/ZodiacDog/GOSSIP
 
 **Format Validation**:
 ```python
@@ -591,7 +583,7 @@ python gossip.py info <file>  # Validate and show stats
 
 **Community**:
 
-- Email: maesonsfarms@gmail.com (be nice or ignored)
+- Email: ml.innovation.research.lab@gmail.com (be nice or ignored)
 
 ---
 

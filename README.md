@@ -182,14 +182,23 @@ Dev C: Load updated Gossip in Gemini → Testing
 }
 ```
 
-### Integration Metrics
+### What is actually measured
 
-| AI System | Context Accuracy | Success Rate |
-|-----------|------------------|--------------|
-| Claude    | 98%              | 98%          |
-| ChatGPT   | 96%              | 96%          |
-| Gemini    | 95%              | 94%          |
-| Grok      | 94%              | 93%          |
+The 93–98% “context accuracy / success rate” table that previously appeared
+here was **not accompanied by a test harness or recorded protocol**, and it
+was **not reproduced** in the 2026-11 audit. Those figures are withdrawn.
+
+What this repository does measure:
+
+- `Gossip.save` / `Gossip.load` round-trip for JSON and for the
+  human-readable text format (see `tests/test_gossip.py`).
+- The included demo, `DEMO_this_conversation.gossip.txt`, now loads.
+  A JSON copy is `DEMO_this_conversation.gossip`.
+- Size comparison of the two encodings of the *same* summary (not
+  compression of an original transcript). On the demo, compact JSON is
+  **76.7%** the size of the text form (3729 vs 4861 bytes). The old CLI
+  “Compression Ratio” printed `human/json`, so a *larger* text file was
+  reported as 478.6% “compression.” That formula is gone.
 
 ---
 
@@ -232,10 +241,10 @@ Gossip is an **open standard**. Build:
 ## ❓ FAQ
 
 **Q: Different from chat exports?**  
-A: Gossip optimizes for context transfer with compression and reasoning preservation, not just archival.
+A: Gossip stores a structured summary, key points, open questions, and a continuation prompt, not a full chat export. It does not compress an original transcript.
 
 **Q: Will all AIs understand it?**  
-A: Yes, 93-98% success rate. Format includes explicit AI instructions.
+A: The file is plain text or JSON plus instructions for the receiving model. Transfer quality depends on how complete the summary is; no 93–98% success rate was measured in the 2026-11 audit.
 
 **Q: Can I automate it?**  
 A: Absolutely. Use Python library or build custom integrations.
@@ -260,3 +269,8 @@ A: Runs locally, you control the files. Add encryption if needed.
 **💬 Gossip: Because AI conversations should be as portable as your documents.**
 
 *Universal Integration Layer for AI Conversations*
+
+
+Repository: https://github.com/ZodiacDog/GOSSIP
+
+Contact: ML Innovations Research Lab (Michael L. McKnight), Pheba, Mississippi — ml.innovation.research.lab@gmail.com
