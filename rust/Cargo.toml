@@ -1,0 +1,23 @@
+[package]
+name = "gossip-context"
+version = "1.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "Gossip: portable AI conversation summaries (JSON and a plain-text layout). Rust edition."
+license = "MIT"
+authors = ["Michael L. McKnight <ml.innovation.research.lab@gmail.com>"]
+repository = "https://github.com/ZodiacDog/GOSSIP"
+readme = "README.md"
+publish = false
+
+[lib]
+name = "gossip"
+path = "src/lib.rs"
+
+[[bin]]
+name = "gossip"
+path = "src/main.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

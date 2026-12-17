@@ -1,603 +1,137 @@
-# Gossip Format Specification v1.0
-
-**Universal AI System Integration Layer**
-
----
-
-## Overview
-
-Gossip is an open format specification for creating portable AI conversation contexts that enable seamless integration and interoperability between different AI systems. It solves the fundamental problem of conversation continuity when moving between AI platforms.
-
-### Design Philosophy
-
-1. **Universal Compatibility**: Works with any AI accepting text input
-2. **Integration-First**: Designed for system interoperability, not just archival
-3. **Context Preservation**: Maintains reasoning chains, not just text
-4. **Privacy-Centric**: No servers, no tracking, user-controlled
-5. **Open Standard**: Community-driven, freely implementable
-
----
-
-## The Integration Problem
-
-Current AI conversation systems are **siloed**:
-
-```
-┌──────────┐     ┌──────────┐     ┌──────────┐
-│  Claude  │     │ ChatGPT  │     │  Gemini  │
-│          │  X  │          │  X  │          │
-│ Isolated │     │ Isolated │     │ Isolated │
-└──────────┘     └──────────┘     └──────────┘
-
-No standard way to transfer context between systems
-```
-
-### Gossip Solution
-
-```
-┌──────────┐     ┌──────────┐     ┌──────────┐
-│  Claude  │────▶│  Gossip  │◀────│ ChatGPT  │
-│          │     │ Format   │     │          │
-│ Connected│     └──────────┘     │ Connected│
-└──────────┘           ▲          └──────────┘
-                       │
-                  ┌──────────┐
-                  │  Gemini  │
-                  │ Connected│
-                  └──────────┘
-
-Universal integration layer enables interoperability
-```
-
----
-
-## File Format Specification
-
-### File Extension
-
-**Primary**: `.gossip` (Gossip Integration File)  
-**Alternative**: `.json` (for JSON format) or `.txt` (for human-readable)
-
-### JSON Structure
-
-```json
-{
-  "version": "1.0",
-  "gossip_id": "gossip_abc123def456",
-  "created": "2025-12-17T00:00:00Z",
-  "metadata": {
-    "topic": "AI Ethics Discussion",
-    "source_ai": "claude",
-    "created_by": "Gossip v1.0",
-    "user_id": "optional-identifier"
-  },
-  "context": {
-    "summary": "Comprehensive conversation summary with reasoning chains...",
-    "key_points": [
-      "Discussed harm reduction frameworks",
-      "Analyzed edge cases in autonomous systems",
-      "Proposed multi-stakeholder review process"
-    ],
-    "open_questions": [
-      "How to balance speed vs safety in critical systems?",
-      "What governance structure ensures accountability?",
-      "Implementation timeline considerations?"
-    ]
-  },
-  "files": [
-    {
-      "name": "research_paper.pdf",
-      "type": "application/pdf",
-      "size": 245760,
-      "encoding": "base64",
-      "data": "JVBERi0xLjQKJeLjz9MK..."
-    }
-  ],
-  "continuation": "Let's now develop the implementation roadmap, starting with governance structure..."
-}
-```
-
----
-
-## Field Specifications
+# Gossip File Format, version 1.1
 
-### Root Level Fields
+Status: stable · Applies to: Gossip 1.1.0 (Python, Rust, SCRAWL and browser editions)
+Author: Michael L. McKnight, ML Innovations Research Lab · Contributor: Korg (AI assistant)
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `version` | string | ✅ | Format version (currently "1.0") |
-| `gossip_id` | string | ✅ | Unique identifier for this Gossip |
-| `created` | string | ✅ | ISO 8601 timestamp with timezone |
-| `metadata` | object | ✅ | Conversation metadata |
-| `context` | object | ✅ | Conversation content and context |
-| `files` | array | ❌ | Attached files (optional) |
-| `continuation` | string | ❌ | Next instruction for AI (optional) |
+This document says exactly what a Gossip file is, so that any program can read and write one. The words MUST, MUST NOT and MAY are used as in RFC 2119. When this text and the reference code disagree, that is a bug; please report it.
 
-### Metadata Object
+## 1. Purpose
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `topic` | string | ✅ | Conversation topic/title |
-| `source_ai` | string | ✅ | Origin AI system |
-| `created_by` | string | ❌ | Tool that created the Gossip |
-| `user_id` | string | ❌ | User identifier (optional) |
+A Gossip file holds a human-written summary of one AI conversation (topic, summary, key points, open questions, what to do next, and optional attachments) so the conversation can be continued with another assistant. It is a handoff note, not a transcript, and not a memory store about a person (see section 9).
 
-**Valid `source_ai` values**: `claude`, `chatgpt`, `gemini`, `grok`, `other`
+## 2. Two forms
 
-### Context Object
+A Gossip record has two interchangeable forms:
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `summary` | string | ✅ | Comprehensive conversation summary (3-5 paragraphs minimum) |
-| `key_points` | array | ✅ | Critical decisions and facts (strings) |
-| `open_questions` | array | ✅ | Unresolved topics or next steps (strings) |
+- **JSON form** (file extension `.gossip`, media type `application/json`).
+- **Text form** (extension `.gossip.txt`), readable by people and AI assistants.
 
-**Summary Guidelines**:
-- Minimum 3 paragraphs for meaningful context
-- Include reasoning chains, not just facts
-- Explain WHY decisions were made
-- Preserve the conversation's logical flow
+Both forms MUST be UTF-8. Writers MUST NOT emit a byte order mark; readers MUST ignore one at the start. Converting either form to the other and back MUST give the same record; the reference tools also give byte-identical files.
 
-**Key Points Guidelines**:
-- Specific, actionable statements
-- Include rationale where relevant
-- Avoid vague generalities
-- Order by importance or chronology
+## 3. The record
 
-### Files Array
+| Field | Type | Required | Rules |
+|---|---|---|---|
+| `version` | string | yes | `"1.1"`. Readers also accept `"1.0"`. Writers always write `"1.1"`. |
+| `gossip_id` | string | yes | 1 to 128 characters from `A-Z a-z 0-9 _ . : -`. Tools generate `gossip_` plus 12 lowercase hex digits. |
+| `created` | string | yes | ISO 8601 date and time with seconds and a time zone: `YYYY-MM-DDThh:mm:ss`, an optional fraction of 1 to 9 digits, then `Z` or `+hh:mm`/`-hh:mm`. Kept exactly as written. Tools write UTC with milliseconds, for example `2026-12-17T04:23:42.317Z`. |
+| `metadata.topic` | string | yes | one line (see "line" below) |
+| `metadata.source_ai` | string | yes | one line; the assistant the conversation came from |
+| `metadata.created_by` | string | no | one line; the tool that wrote the file |
+| `metadata.user_id` | string | no | one line |
+| `context.summary` | string | yes | non-empty block (see "block" below) |
+| `context.key_points` | list of strings | no (default empty) | each a non-empty block |
+| `context.open_questions` | list of strings | no (default empty) | each a non-empty block |
+| `files` | list of attachments | no (default empty) | see section 4 |
+| `continuation` | string | no (default empty) | block, may be empty |
 
-Each file object:
+- A **line** is a non-empty string with no control characters (U+0000 to U+001F and U+007F).
+- A **block** is a string that may contain line feeds (U+000A) and tabs (U+0009) but no other control characters. Writers MUST store line breaks as a single line feed.
+- Unknown fields are not allowed at any level.
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `name` | string | ✅ | Original filename |
-| `type` | string | ✅ | MIME type |
-| `size` | integer | ✅ | File size in bytes |
-| `encoding` | string | ✅ | Encoding method (currently "base64") |
-| `data` | string | ✅ | Encoded file content |
+The JSON writer emits the fields in the order of the table, with `metadata` keys in the order topic, source_ai, created_by, user_id (absent optional keys are left out), `context` with all three keys, `files` and `continuation` always present, two-space indentation, non-ASCII characters written as themselves, and a final line feed. This is what `JSON.stringify(record, null, 2) + "\n"` produces.
 
----
+## 4. Attachments
 
-## Human-Readable Format
+Each entry of `files` has exactly these fields:
 
-The human-readable format is optimized for direct paste into AI interfaces:
+| Field | Rules |
+|---|---|
+| `name` | a plain file name: not empty, at most 255 bytes in UTF-8, no `/` or `\${B}, not `.` or `..`, no control characters, unique within the record |
+| `type` | media type; a string with no control characters, may be empty |
+| `size` | the number of bytes, a whole number from 0 to 9007199254740991 (`3.0` is read as 3) |
+| `encoding` | always `"base64"` |
+| `data` | standard base64 (RFC 4648 section 4) with `=` padding, no line breaks or spaces, and the unused bits of the last character set to zero; it MUST decode to exactly `size` bytes |
 
-```
-# GOSSIP [ID: gossip_abc123]
-═══════════════════════════════════════════════════════════
-AI Conversation Context Transfer File
-Created by Gossip - Universal AI Integration Layer
-═══════════════════════════════════════════════════════════
+Limits: a whole file MUST NOT exceed 64 MiB and one attachment MUST NOT exceed 32 MiB.
 
-**Topic:** AI Ethics Discussion
-**Source AI:** claude
-**Created:** 2025-12-17 00:00:00 UTC
+A tool that writes an attachment to disk MUST use only the attachment name inside the folder the user chose, MUST NOT replace an existing file unless asked, and MUST NOT write through a symbolic link.
 
-═══════════════════════════════════════════════════════════
-## CONVERSATION CONTEXT
+## 5. Reading JSON
 
-[Full summary with reasoning chains and context...]
+Readers MUST reject, as "not valid JSON": malformed JSON, `NaN` or `Infinity`, numbers outside the double-precision range, nesting deeper than 127 levels, and `\u` escapes that leave an unpaired UTF-16 surrogate. When a key appears twice in one object, the last value wins. White space before the JSON text is allowed.
 
-═══════════════════════════════════════════════════════════
-## KEY POINTS & DECISIONS
+### Validation order
 
-• Discussed harm reduction frameworks
-• Analyzed edge cases in autonomous systems
-• Proposed multi-stakeholder review process
+Problems are reported one at a time, first problem first, in this order: top-level type; unknown top-level field (the smallest by code point); `version`; `gossip_id`; `created`; `metadata` (unknown key, then topic, source_ai, created_by, user_id); `context` (unknown key, summary, key_points, open_questions); each attachment in order (not an object, missing or unknown key, name problems in the order of section 4 with "duplicate" last, type, size, encoding, data, size against data); `continuation`. For each field the order is: missing, wrong type, empty, bad characters. The reference tools produce identical messages; `scripts/parity.py` checks this on more than a hundred broken files.
 
-═══════════════════════════════════════════════════════════
-## OPEN QUESTIONS / NEXT STEPS
+## 6. The text form
 
-• How to balance speed vs safety in critical systems?
-• What governance structure ensures accountability?
-• Implementation timeline considerations?
+The text form is a sequence of lines separated by line feeds (readers MUST also accept CR LF) and ending with a line feed. `SEP` below means a line of exactly 63 U+2550 characters (`═`).
 
-═══════════════════════════════════════════════════════════
-## ATTACHED FILES
+    # GOSSIP [ID: <gossip_id>]
+    SEP
+    AI Conversation Context Transfer File
+    Format: Gossip 1.1
+    SEP
+    (empty line)
+    **Topic:** <topic>
+    **Source AI:** <source_ai>
+    **Created:** <created>
+    **Created by:** <created_by>      (only if present)
+    **User ID:** <user_id>            (only if present)
 
-• research_paper.pdf (application/pdf, 240.0 KB)
+Then come sections. Each section is: an empty line, `SEP`, the heading, an empty line, the content lines. The file ends with an empty line, `SEP`, and a line feed. Sections appear in this order, each at most once:
 
-[Files are base64-encoded in the full Gossip JSON format]
+| Heading | Present | Content |
+|---|---|---|
+| `## CONVERSATION CONTEXT` | always | the summary, as an escaped block |
+| `## KEY POINTS & DECISIONS` | always (may be empty) | key points, as bullets |
+| `## OPEN QUESTIONS / NEXT STEPS` | always (may be empty) | open questions, as bullets |
+| `## ATTACHED FILES` | when there are attachments | `• name (type, N bytes)` per file, with `unknown type` for an empty type; for reading only |
+| `## CONTINUE FROM HERE:` | when continuation is not empty | the continuation, as an escaped block |
+| `## INSTRUCTIONS FOR AI SYSTEMS:` | always | the fixed five-line note shown in the reference code |
+| `## ATTACHMENT DATA` | when there are attachments | see below |
 
-═══════════════════════════════════════════════════════════
-## CONTINUE FROM HERE:
+**Escaped block.** Each line of the text is written on its own line. A line that begins with `\${B}, `#` or `═` gets one extra `\${B} in front. Readers remove one leading `\${B} from any line that has one. This keeps text such as "## KEY POINTS" inside a summary from being read as a heading.
 
-Let's now develop the implementation roadmap...
+**Bullets.** Each item starts with `• ` (U+2022 and a space). If the item has several lines, each further line starts with two spaces. Readers remove those prefixes; anything else in a bullet section is an error.
 
-═══════════════════════════════════════════════════════════
-## INSTRUCTIONS FOR AI SYSTEMS:
+**Attachment data.** The section starts with the line `Base64 copies of the attachments, so Gossip tools can restore them. AI readers can skip this section.` Then, for each attachment: an empty line, `name: <name>`, `type: <type>`, `size: <bytes>`, `data:`, and the base64 data in lines of 76 characters. Readers MUST accept `type:` without the trailing space (some editors remove it). A text file that has `## ATTACHED FILES` but no `## ATTACHMENT DATA` MUST be rejected, because its attachments cannot be restored.
 
-This is a Gossip file - a universal context transfer format for AI systems.
-Please read this entire context carefully. This represents a conversation
-from another AI system (claude) that should continue seamlessly in your system.
+After reading, the record is validated exactly as in section 5. Text errors name the line number.
 
-Treat this as if you've been having this conversation yourself. Reference
-the key points and decisions made, acknowledge the open questions, and pick
-up from the "Continue from here" section.
+### Gossip 1.0 text
 
-If files are referenced but not accessible in your system, acknowledge them
-and proceed based on the context provided.
+Version 1.0 wrote `Created by Gossip - Universal AI Integration Layer` on line 4 and had no escaping, so it cannot be read back reliably. The Python edition reads it on a best-effort basis; the other editions report `line 4: this is a Gossip 1.0 text file; convert it with the Python edition`. Version 1.0 JSON files are read by every edition.
 
-Gossip enables AI interoperability. Honor the context and maintain continuity.
-═══════════════════════════════════════════════════════════
-```
+## 7. The resume prompt
 
----
+The resume prompt is the text form without the `## ATTACHMENT DATA` section. For a named target (claude, chatgpt, gemini, grok) a blank line and a one-line note for that assistant are added at the end. The `universal` target adds nothing.
 
-## System Integration Architecture
+## 8. Command-line behaviour (reference tools)
 
-### Integration Layers
+Commands: `create`, `resume`, `info`, `validate`, `convert`, `extract`. Exit codes: 0 success, 2 usage, 3 read or write failure, 4 invalid file, 5 attachment could not be added, 6 attachment could not be extracted. Errors are printed as one line, `gossip: error: <message>`, on standard error. Output files are never replaced without `--force`.
 
-#### 1. Format Layer
-- **Structure**: JSON with defined schema
-- **Encoding**: UTF-8 throughout
-- **Compression**: Summarization-based (not zip)
-- **Validation**: Schema compliance checking
+## 9. Relation to other formats
 
-#### 2. Transport Layer
-- **Storage**: File system, cloud storage, version control
-- **Transfer**: Copy, email, API, web upload
-- **Versioning**: Git-compatible format
-- **Caching**: Hashable content for deduplication
+[Portable AI Memory](https://portable-ai-memory.org) (PAM) describes long-lived memories about a person (preferences, skills, projects) for moving between providers. Gossip describes one conversation handoff. The two can be used together. Gossip 1.1 does not define a mapping to PAM; a converter would be an optional, separate tool.
 
-#### 3. AI Layer
-- **Universal Prompt**: Works with any AI
-- **Platform Optimization**: Optional AI-specific enhancements
-- **Context Reconstruction**: AI parses and internalizes
-- **Reasoning Preservation**: Maintains logical chains
+## 10. JSON Schema
 
-### Integration Points
+[gossip.schema.json](gossip.schema.json) (JSON Schema draft 2020-12) describes the structure and types. It cannot express these rules, which tools MUST still check: `size` equals the decoded data length; attachment names are unique and at most 255 UTF-8 bytes; the 64 MiB and 32 MiB limits; and the JSON reading rules of section 5.
 
-```
-┌─────────────────────────────────────────────┐
-│           Gossip Format (JSON)              │
-├─────────────────────────────────────────────┤
-│  File System │ Cloud Storage │ Version Ctrl │
-├─────────────────────────────────────────────┤
-│   Browser    │   Python API  │   REST API   │
-├─────────────────────────────────────────────┤
-│   Claude     │   ChatGPT     │    Gemini    │
-└─────────────────────────────────────────────┘
-```
+## 11. Security notes
 
----
+- Display every field as text. Never insert file contents into a web page as HTML.
+- Never use an attachment name as a path without the checks in section 4.
+- Gossip files are not encrypted or signed. Anyone who has the file can read it and change it.
 
-## Implementation Guidelines
+## 12. Version history
 
-### Creating Gossip Files
-
-**When to Create**:
-- Before hitting usage limits
-- At natural conversation breakpoints
-- When switching AI systems
-- Before complex reasoning chains
-- For backup/archival purposes
-
-**What to Include**:
-1. **Comprehensive Summary**: Full context, reasoning chains
-2. **Key Decisions**: Explicit statements with rationale
-3. **Reasoning Chains**: Preserve the logical flow
-4. **Open Questions**: What remains unresolved
-5. **Next Steps**: Clear continuation direction
-
-**What to Avoid**:
-- Trivial greetings and filler
-- Redundant information
-- Excessive personal details
-- Very large file attachments (>5 MB total)
-
-### Resuming from Gossip
-
-**Best Practices**:
-1. Paste entire human-readable format into AI
-2. Wait for AI acknowledgment
-3. Verify AI understood key points
-4. Proceed with continuation instruction
-5. Create new Gossip at next checkpoint
-
-**AI-Specific Optimization**:
-```python
-# Universal (works with all)
-prompt = gossip.generate_resume_prompt("universal")
-
-# Optimized for specific AI
-prompt = gossip.generate_resume_prompt("claude")
-prompt = gossip.generate_resume_prompt("chatgpt")
-```
-
----
-
-## Technical Specifications
-
-### Size Characteristics
-
-A Gossip file is a **hand-written or tool-written summary**, not a
-compressed transcript. Its size is whatever the author put in it. The
-demo in this repository is 4861 bytes as text and 3729 bytes as compact
-JSON (JSON is 76.7% of the text size). Attached files are stored as
-base64 in the JSON form, which is larger than the raw bytes.
-
-There is no measured “95% compression” of a source conversation in this
-repository.
-
-### Encoding Standards
-
-**Text**:
-- UTF-8 encoding throughout
-- Preserve line breaks in summaries
-- Markdown for structure (human-readable format)
-
-**Files**:
-- Base64 encoding for binary data
-- MIME type detection/specification
-- Size limits: recommend <5 MB per file
-
-**Timestamps**:
-- ISO 8601 format: `YYYY-MM-DDTHH:MM:SSZ`
-- Always UTC timezone
-- Example: `2025-12-17T00:00:00Z`
-
-### Compatibility Requirements
-
-**Guaranteed Compatible**:
-- Any AI system accepting text input
-- All major chat interfaces (Claude, ChatGPT, Gemini, Grok)
-- Command-line tools
-- API integrations
-- Browser environments
-
-**Not Designed For**:
-- Voice-only AI interfaces
-- Image-only AI systems
-- Systems with severe input restrictions (<1000 tokens)
-
----
-
-## Security & Privacy Specifications
-
-### Data Handling
-
-**Local Storage**:
-- All operations run client-side
-- No external API calls required
-- User maintains complete control
-- No tracking or analytics
-
-**Sensitive Data Guidelines**:
-
-✅ **Include**:
-- Project context and requirements
-- Technical specifications
-- Design decisions
-- Code snippets
-- Public information
-
-⚠️ **Consider Carefully**:
-- Company confidential information
-- Unpublished research
-- Information under NDA
-- Sensitive business strategies
-
-❌ **Never Include**:
-- Passwords or API keys
-- Credit card numbers
-- Social security numbers
-- Personal health information
-- Login credentials
-
-### Encryption (Optional)
-
-For sensitive Gossip files:
-
-```bash
-# Encrypt with GPG
-gpg --encrypt --recipient you@example.com conversation.gossip
-
-# Or use AES-256
-openssl enc -aes-256-cbc -salt -in conversation.gossip -out conversation.gossip.enc
-
-# Include "ENCRYPTED" in filename
-conversation_ENCRYPTED.gossip.enc
-```
-
----
-
-## API and Programmatic Access
-
-### Python Library
-
-```python
-from gossip import Gossip
-
-# Create
-g = Gossip(
-    topic="Research Project",
-    summary="Detailed discussion on...",
-    source_ai="claude",
-    key_points=["Point 1", "Point 2"],
-    open_questions=["Question 1"]
-)
-
-# Add files
-g.add_file("document.pdf")
-
-# Save
-g.save("conversation.gossip")
-
-# Load
-loaded = Gossip.load("conversation.gossip")
-
-# Generate resume prompt
-prompt = loaded.generate_resume_prompt(target_ai="chatgpt")
-```
-
-### REST API (Future)
-
-Conceptual endpoint design:
-
-```
-POST /gossip/create
-  Input: conversation data
-  Output: .gossip file
-
-GET /gossip/{id}
-  Output: Gossip file content
-
-POST /gossip/{id}/resume
-  Input: target_ai
-  Output: Optimized resume prompt
-
-GET /gossip/{id}/stats
-  Output: File statistics
-```
-
----
-
-## Integration Success Metrics
-
-### Context Transfer Accuracy
-
-The earlier table of 94–98% cross-platform “accuracy” was not backed by a
-recorded test protocol in this repository and was **not reproduced** in the
-2026-11 audit. Those percentages are withdrawn. Evaluate transfer quality
-by actually resuming a Gossip file in the target system.
-
-### Performance Characteristics
-
-- **Creation Time**: <100ms (typical)
-- **Parse Time**: <50ms (typical)
-- **File I/O**: Standard OS limits
-- **Network Transfer**: Minimal size enables fast transfer
-
----
-
-## Use Cases & Integration Patterns
-
-### Pattern 1: Multi-AI Workflow
-
-```
-Claude (Analysis) → Gossip → ChatGPT (Implementation) → Gossip → Gemini (Review)
-```
-
-**Integration Requirements**:
-- Create Gossip at transition points
-- Include complete context for next AI
-- Verify continuity at each step
-
-### Pattern 2: Backup & Recovery
-
-```
-Active Conversation → Periodic Gossip Creation → System Failure → Resume from Latest Gossip
-```
-
-**Integration Requirements**:
-- Automated checkpoint creation (every 30 min)
-- Timestamped filenames
-- Cloud backup synchronization
-
-### Pattern 3: Collaborative Workflows
-
-```
-User A (Claude) → Gossip → User B (ChatGPT) → Gossip → User C (Gemini)
-```
-
-**Integration Requirements**:
-- Shared storage (Dropbox, Google Drive, etc.)
-- Clear naming conventions
-- Version tracking
-
----
-
-## Future Extensions (v2.0+)
-
-### Planned Features
-
-**Streaming Updates**:
-- Real-time Gossip generation during conversation
-- Incremental context updates
-- Websocket-based synchronization
-
-**Diff Format**:
-- Save only changes since last Gossip
-- Reduce file size for long conversations
-- Maintain full history through chaining
-
-**Gossip Chains**:
-- Link related Gossip files
-- Track conversation evolution
-- Navigate through decision history
-
-**Multi-Language Support**:
-- Internationalization of instructions
-- Language-specific optimizations
-- Translation-friendly structure
-
-**Native Platform Integration**:
-- Built-in export from AI interfaces
-- One-click Gossip creation
-- Automatic resume prompt generation
-
----
-
-## Version History
-
-**v1.0** (2025-12-17)
-- Initial specification
-- JSON and human-readable formats
-- File attachment support (base64)
-- Basic compression via summarization
-- Cross-platform AI compatibility
-
----
-
-## Contributing to the Standard
-
-Gossip is designed as a **community-driven standard**:
-
-**How to Contribute**:
-- Propose format extensions
-- Build implementation libraries
-- Create integration tools
-- Write documentation
-- Report compatibility issues
-
-**Governance**:
-- Open discussion for major changes
-- Backward compatibility priority
-- Reference implementations
-- Community testing and validation
-
----
-
-## References & Resources
-
-**Official Tools**:
-- `Gossip.html`: Browser-based creation tool
-- `gossip.py`: Python library and CLI
-- GitHub Repository: https://github.com/ZodiacDog/GOSSIP
-
-**Format Validation**:
-```python
-python gossip.py info <file>  # Validate and show stats
-```
-
-**Community**:
-
-- Email: ml.innovation.research.lab@gmail.com (be nice or ignored)
-
----
+- **1.1** (2026-12): validation rules, escaped and lossless text form with attachment data and a format line, ISO 8601 times kept exactly, JSON Schema, safe attachment names.
+- **1.0** (2025-12): first release.
 
 ## License
 
-**Format Specification**: Public Domain / CC0  
-**Reference Implementation**: MIT License
-
-Free to use, implement, extend, and distribute without restrictions.
-
----
-
-**Gossip v1.0: Universal AI System Integration Layer**
-
-*Enabling seamless context transfer across AI platforms*
-
-by ML aka ZodiacDog
+MIT. See [LICENSE](LICENSE).

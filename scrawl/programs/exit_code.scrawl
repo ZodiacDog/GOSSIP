@@ -1,0 +1,66 @@
+# ═══════════════════════════════════════════════════════════════
+# Gossip · exit_code.scrawl - the command-line exit code for an error kind · SCRAWL (ROSETTA v1.4.0)
+#
+# Inputs: R1 = kind: 0 ok, 1 usage, 2 read, 3 invalid file, 4 attachment, 5 extract, 6 write
+# yields R10 = 0, 2, 3, 4, 5, 6, 3 for kinds 0-6 and 1 for any other kind
+#
+# This copy's sample inputs yield [4].
+# Inputs are set by the host as compare-and-swap lines between
+# '# @inputs-begin' and '# @inputs-end' (SCRAWL has no immediate load).
+# Equality tests are countdowns: 'loop Rn: goto L' subtracts 1 and jumps
+# when the result is not 0 (SCRAWL has no subtract or compare). R0 stays 0,
+# so 'if R0: goto L else: goto L' is an unconditional jump. R9 takes the
+# compare-and-swap results; R100 and up are scratch registers.
+# scrawl/check_scrawl.py checks this against gossip.py and rust/src/policy.rs
+# on every case of its domain.
+#
+# Author: Michael L. McKnight (ML) · ML Innovations Research Lab
+# Contributor: Korg (AI assistant) · MIT License
+# ═══════════════════════════════════════════════════════════════
+
+# @policy inputs=R1 output=R10
+
+# @inputs-begin
+R9 = state.compare_and_swap(R1, expected=0, new=3)
+# @inputs-end
+
+state.store(addr=100, R1)
+if R100: goto k1 else: goto emit
+k1:
+loop R100: goto k2
+if R0: goto y2 else: goto y2
+k2:
+loop R100: goto k3
+if R0: goto y3 else: goto y3
+k3:
+loop R100: goto k4
+if R0: goto y4 else: goto y4
+k4:
+loop R100: goto k5
+if R0: goto y5 else: goto y5
+k5:
+loop R100: goto k6
+if R0: goto y6 else: goto y6
+k6:
+loop R100: goto y1
+if R0: goto y3 else: goto y3
+y1:
+R9 = state.compare_and_swap(R10, expected=0, new=1)
+if R0: goto emit else: goto emit
+y2:
+R9 = state.compare_and_swap(R10, expected=0, new=2)
+if R0: goto emit else: goto emit
+y3:
+R9 = state.compare_and_swap(R10, expected=0, new=3)
+if R0: goto emit else: goto emit
+y4:
+R9 = state.compare_and_swap(R10, expected=0, new=4)
+if R0: goto emit else: goto emit
+y5:
+R9 = state.compare_and_swap(R10, expected=0, new=5)
+if R0: goto emit else: goto emit
+y6:
+R9 = state.compare_and_swap(R10, expected=0, new=6)
+emit:
+yield R10
+halt

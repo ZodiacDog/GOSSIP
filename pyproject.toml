@@ -1,24 +1,29 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "gossip-context"
-version = "1.0.1"
-description = "Portable AI conversation context files (JSON and human-readable text)."
+version = "1.1.0"
+description = "Carry an AI conversation summary from one assistant to another: a small, validated JSON and text file format with tools."
 readme = "README.md"
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
   { name = "Michael L. McKnight", email = "ml.innovation.research.lab@gmail.com" },
 ]
 requires-python = ">=3.10"
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent",
+]
 
 [project.urls]
 Homepage = "https://github.com/ZodiacDog/GOSSIP"
 Repository = "https://github.com/ZodiacDog/GOSSIP"
 
 [project.optional-dependencies]
-dev = ["pytest>=7.0"]
+dev = ["pytest>=7.0", "jsonschema>=4.18"]
 
 [project.scripts]
 gossip = "gossip:main"
