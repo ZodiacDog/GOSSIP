@@ -1,0 +1,40 @@
+# ═══════════════════════════════════════════════════════════════
+# Gossip · extract_gate.scrawl - may an attachment be written to this path · SCRAWL (ROSETTA v1.4.0)
+#
+# Inputs: R1 = the path exists, R2 = the path is a symbolic link, R3 = --force was given
+# yields R10 = 2 refuse (symbolic link, even with --force), 1 refuse (exists, no --force),
+#         0 write
+#
+# This copy's sample inputs yield [1].
+# Inputs are set by the host as compare-and-swap lines between
+# '# @inputs-begin' and '# @inputs-end' (SCRAWL has no immediate load).
+# Equality tests are countdowns: 'loop Rn: goto L' subtracts 1 and jumps
+# when the result is not 0 (SCRAWL has no subtract or compare). R0 stays 0,
+# so 'if R0: goto L else: goto L' is an unconditional jump. R9 takes the
+# compare-and-swap results; R100 and up are scratch registers.
+# scrawl/check_scrawl.py checks this against gossip.py and rust/src/policy.rs
+# on every case of its domain.
+#
+# Author: Michael L. McKnight (ML) · ML Innovations Research Lab
+# Contributor: Korg (AI assistant) · MIT License
+# ═══════════════════════════════════════════════════════════════
+
+# @policy inputs=R1,R2,R3 output=R10
+
+# @inputs-begin
+R9 = state.compare_and_swap(R1, expected=0, new=1)
+# @inputs-end
+
+if R2: goto y2 else: goto t1
+t1:
+if R1: goto t3 else: goto emit
+t3:
+if R3: goto emit else: goto y1
+y1:
+R9 = state.compare_and_swap(R10, expected=0, new=1)
+if R0: goto emit else: goto emit
+y2:
+R9 = state.compare_and_swap(R10, expected=0, new=2)
+emit:
+yield R10
+halt

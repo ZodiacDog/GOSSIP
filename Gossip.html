@@ -1,858 +1,764 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gossip - AI System Integration Layer</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%);
-            min-height: 100vh;
-            padding: 20px;
-            color: #333;
-        }
-        
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 16px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-            overflow: hidden;
-        }
-        
-        .header {
-            background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%);
-            color: white;
-            padding: 40px 30px;
-            text-align: center;
-        }
-        
-        .header h1 {
-            font-size: 3em;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
-        }
-        
-        .header .tagline {
-            font-size: 1.3em;
-            opacity: 0.95;
-            font-weight: 500;
-        }
-        
-        .header .subtagline {
-            font-size: 1em;
-            opacity: 0.85;
-            margin-top: 8px;
-            font-style: italic;
-        }
-        
-        .content {
-            padding: 30px;
-        }
-        
-        .integration-banner {
-            background: linear-gradient(135deg, #F3E7FF 0%, #FFE7F3 100%);
-            border-left: 4px solid #8B5CF6;
-            padding: 20px;
-            margin-bottom: 30px;
-            border-radius: 8px;
-        }
-        
-        .integration-banner h3 {
-            color: #8B5CF6;
-            margin-bottom: 10px;
-        }
-        
-        .integration-banner ul {
-            margin-left: 20px;
-            line-height: 1.8;
-        }
-        
-        .tab-container {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 30px;
-            border-bottom: 2px solid #eee;
-        }
-        
-        .tab {
-            padding: 12px 24px;
-            cursor: pointer;
-            border: none;
-            background: none;
-            font-size: 16px;
-            color: #666;
-            border-bottom: 3px solid transparent;
-            transition: all 0.3s;
-        }
-        
-        .tab:hover {
-            color: #8B5CF6;
-        }
-        
-        .tab.active {
-            color: #8B5CF6;
-            border-bottom-color: #8B5CF6;
-            font-weight: 600;
-        }
-        
-        .tab-content {
-            display: none;
-        }
-        
-        .tab-content.active {
-            display: block;
-            animation: fadeIn 0.3s;
-        }
-        
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        
-        .form-group {
-            margin-bottom: 20px;
-        }
-        
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 600;
-            color: #555;
-        }
-        
-        input[type="text"],
-        input[type="file"],
-        textarea,
-        select {
-            width: 100%;
-            padding: 12px;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            font-size: 14px;
-            font-family: inherit;
-            transition: border-color 0.3s;
-        }
-        
-        input:focus,
-        textarea:focus,
-        select:focus {
-            outline: none;
-            border-color: #8B5CF6;
-        }
-        
-        textarea {
-            min-height: 150px;
-            resize: vertical;
-        }
-        
-        .button-group {
-            display: flex;
-            gap: 10px;
-            margin-top: 20px;
-        }
-        
-        button {
-            flex: 1;
-            padding: 14px 24px;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-        
-        .btn-primary {
-            background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%);
-            color: white;
-        }
-        
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(139, 92, 246, 0.3);
-        }
-        
-        .btn-secondary {
-            background: #f0f0f0;
-            color: #333;
-        }
-        
-        .btn-secondary:hover {
-            background: #e0e0e0;
-        }
-        
-        .output-box {
-            background: #f8f9fa;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            padding: 20px;
-            margin-top: 20px;
-            white-space: pre-wrap;
-            font-family: 'Courier New', monospace;
-            font-size: 13px;
-            max-height: 400px;
-            overflow-y: auto;
-        }
-        
-        .info-box {
-            background: #F3E7FF;
-            border-left: 4px solid #8B5CF6;
-            padding: 15px;
-            margin: 20px 0;
-            border-radius: 4px;
-        }
-        
-        .success-box {
-            background: #e8f5e9;
-            border-left: 4px solid #4CAF50;
-            padding: 15px;
-            margin: 20px 0;
-            border-radius: 4px;
-        }
-        
-        .file-list {
-            margin-top: 10px;
-            padding: 10px;
-            background: #f8f9fa;
-            border-radius: 4px;
-        }
-        
-        .file-item {
-            padding: 8px;
-            background: white;
-            margin: 5px 0;
-            border-radius: 4px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        
-        .remove-file {
-            background: #ff5252;
-            color: white;
-            border: none;
-            padding: 4px 12px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 12px;
-        }
-        
-        .specs-section {
-            background: #f8f9fa;
-            padding: 20px;
-            border-radius: 8px;
-            margin: 20px 0;
-        }
-        
-        .specs-section h3 {
-            color: #8B5CF6;
-            margin-bottom: 15px;
-        }
-        
-        .specs-section code {
-            background: #fff;
-            padding: 2px 6px;
-            border-radius: 3px;
-            font-family: 'Courier New', monospace;
-        }
-        
-        .specs-section pre {
-            background: #fff;
-            padding: 15px;
-            border-radius: 4px;
-            overflow-x: auto;
-            margin: 10px 0;
-        }
-        
-        .integration-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 15px;
-            margin: 20px 0;
-        }
-        
-        .integration-card {
-            background: white;
-            border: 2px solid #E9D5FF;
-            border-radius: 8px;
-            padding: 15px;
-            transition: all 0.3s;
-        }
-        
-        .integration-card:hover {
-            border-color: #8B5CF6;
-            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.2);
-        }
-        
-        .integration-card h4 {
-            color: #8B5CF6;
-            margin-bottom: 8px;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qadqghFcn87/4ONpfa2WjctmaVy6cQAeUDWNvjvAoWA='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Gossip 1.1 - carry an AI conversation to another AI</title>
+<!--
+  Gossip 1.1 browser tool. Created by Michael L. McKnight (ML), ML Innovations Research Lab.
+  Contributor: Korg (AI assistant). MIT License. https://github.com/ZodiacDog/GOSSIP
+  Everything runs in this page: no network requests (the Content-Security-Policy above blocks them).
+-->
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+         background: linear-gradient(135deg, #6d4bd8 0%, #c2417f 100%); min-height: 100vh; color: #222; }
+  .wrap { max-width: 980px; margin: 0 auto; background: #fff; border-radius: 14px; overflow: hidden;
+          box-shadow: 0 16px 40px rgba(0,0,0,.25); }
+  header { background: linear-gradient(135deg, #6d4bd8 0%, #c2417f 100%); color: #fff; padding: 28px 32px; }
+  header h1 { margin: 0 0 6px; font-size: 2em; }
+  header p { margin: 0; opacity: .95; }
+  main { padding: 24px 32px 32px; }
+  .tabs { display: flex; gap: 8px; border-bottom: 2px solid #eee; margin-bottom: 20px; flex-wrap: wrap; }
+  .tab { background: none; border: none; padding: 10px 18px; font-size: 1em; cursor: pointer; color: #555;
+         border-bottom: 3px solid transparent; }
+  .tab.active { color: #6d4bd8; border-bottom-color: #6d4bd8; font-weight: 600; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  label { display: block; font-weight: 600; margin: 14px 0 6px; }
+  input[type=text], textarea, select { width: 100%; padding: 10px; border: 2px solid #ddd; border-radius: 8px;
+         font: inherit; }
+  textarea { min-height: 110px; resize: vertical; }
+  .hint { color: #666; font-size: .9em; margin-top: 4px; }
+  .buttons { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  button.primary, button.secondary { padding: 10px 18px; border-radius: 8px; border: none; cursor: pointer; font: inherit; }
+  button.primary { background: #6d4bd8; color: #fff; }
+  button.secondary { background: #eee; color: #333; }
+  pre.out { background: #f6f6f8; border: 1px solid #ddd; border-radius: 8px; padding: 14px; max-height: 420px;
+            overflow: auto; white-space: pre-wrap; word-break: break-word; font-size: .85em; }
+  .msg { padding: 10px 14px; border-radius: 8px; margin-top: 14px; }
+  .msg.ok { background: #e7f6ec; border-left: 4px solid #2e9d5b; }
+  .msg.err { background: #fdecec; border-left: 4px solid #c0392b; }
+  .msg:empty { display: none; }
+  ul.files { list-style: none; padding: 0; }
+  ul.files li { display: flex; justify-content: space-between; align-items: center; background: #f6f6f8;
+                padding: 8px 12px; border-radius: 6px; margin: 6px 0; gap: 10px; }
+  .about p, .about li { line-height: 1.6; }
+  footer { color: #666; font-size: .85em; padding: 0 32px 24px; }
+</style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>💬 Gossip</h1>
-            <p class="tagline">AI System Integration Layer</p>
-            <p class="subtagline">Let your AIs talk about what they discussed with you</p>
-        </div>
-        
-        <div class="content">
-            <div class="integration-banner">
-                <h3>🔗 What is Gossip?</h3>
-                <p style="margin-bottom: 10px;">Gossip is a <strong>universal integration layer</strong> that enables seamless context transfer between different AI systems. It solves the fundamental interoperability problem in AI conversations.</p>
-                <ul>
-                    <li><strong>Cross-Platform Integration:</strong> Claude → ChatGPT → Gemini → Grok</li>
-                    <li><strong>Context Preservation:</strong> Full reasoning chains, not just text transcripts</li>
-                    <li><strong>System Interoperability:</strong> Universal format any AI can understand</li>
-                    <li><strong>Zero-Lock-In:</strong> Your conversations, portable everywhere</li>
-                </ul>
-            </div>
-            
-            <div class="tab-container">
-                <button class="tab active" onclick="switchTab('create')">Create Gossip</button>
-                <button class="tab" onclick="switchTab('resume')">Resume Conversation</button>
-                <button class="tab" onclick="switchTab('integration')">Integration Guide</button>
-            </div>
-            
-            <!-- CREATE GOSSIP TAB -->
-            <div id="create-tab" class="tab-content active">
-                <div class="info-box">
-                    <strong>💡 How to use:</strong> Fill in the details of your current AI conversation. Gossip will create a portable integration file that any other AI system can use to continue seamlessly.
-                </div>
-                
-                <div class="form-group">
-                    <label>Conversation Topic/Title</label>
-                    <input type="text" id="topic" placeholder="e.g., Space-based Solar Power Economics">
-                </div>
-                
-                <div class="form-group">
-                    <label>Current AI System</label>
-                    <select id="current-ai">
-                        <option value="claude">Claude (Anthropic)</option>
-                        <option value="chatgpt">ChatGPT (OpenAI)</option>
-                        <option value="gemini">Gemini (Google)</option>
-                        <option value="grok">Grok (xAI)</option>
-                        <option value="other">Other AI System</option>
-                    </select>
-                </div>
-                
-                <div class="form-group">
-                    <label>Conversation Summary (3-5 paragraphs)</label>
-                    <textarea id="summary" placeholder="Summarize what you've discussed so far, including key decisions made and reasoning chains..."></textarea>
-                </div>
-                
-                <div class="form-group">
-                    <label>Key Points & Decisions (one per line)</label>
-                    <textarea id="keypoints" placeholder="- Decided to target 2050 timeline&#10;- Using exawatt scale approach&#10;- Partnership model: SpaceX + NASA"></textarea>
-                </div>
-                
-                <div class="form-group">
-                    <label>Open Questions/Next Steps</label>
-                    <textarea id="openquestions" placeholder="- Need cost sensitivity analysis&#10;- Review radiation shielding specs&#10;- Finalize launch schedule"></textarea>
-                </div>
-                
-                <div class="form-group">
-                    <label>Files/Attachments (optional)</label>
-                    <input type="file" id="files" multiple>
-                    <div id="file-list" class="file-list" style="display: none;"></div>
-                </div>
-                
-                <div class="form-group">
-                    <label>Your Next Question/Instruction</label>
-                    <textarea id="continue-prompt" placeholder="What we'll discuss next when resuming..."></textarea>
-                </div>
-                
-                <div class="button-group">
-                    <button class="btn-primary" onclick="generateGossip()">Generate Gossip</button>
-                    <button class="btn-secondary" onclick="clearForm()">Clear Form</button>
-                </div>
-                
-                <div id="gossip-output"></div>
-            </div>
-            
-            <!-- RESUME CONVERSATION TAB -->
-            <div id="resume-tab" class="tab-content">
-                <div class="info-box">
-                    <strong>📂 How to use:</strong> Upload a Gossip file or paste Gossip text to generate a resume prompt optimized for any AI system.
-                </div>
-                
-                <div class="form-group">
-                    <label>Load Gossip File</label>
-                    <input type="file" id="gossip-file" accept=".gossip,.json,.txt">
-                </div>
-                
-                <div class="form-group">
-                    <label>Or Paste Gossip Text</label>
-                    <textarea id="gossip-text" placeholder="Paste Gossip JSON or formatted text here..."></textarea>
-                </div>
-                
-                <div class="form-group">
-                    <label>Target AI System</label>
-                    <select id="target-ai">
-                        <option value="universal">Universal (works with any AI)</option>
-                        <option value="claude">Optimized for Claude</option>
-                        <option value="chatgpt">Optimized for ChatGPT</option>
-                        <option value="gemini">Optimized for Gemini</option>
-                        <option value="grok">Optimized for Grok</option>
-                    </select>
-                </div>
-                
-                <div class="button-group">
-                    <button class="btn-primary" onclick="generateResume()">Generate Resume Prompt</button>
-                </div>
-                
-                <div id="resume-output"></div>
-            </div>
-            
-            <!-- INTEGRATION GUIDE TAB -->
-            <div id="integration-tab" class="tab-content">
-                <h2>System Integration Architecture</h2>
-                <p style="margin: 20px 0; line-height: 1.6;">
-                    Gossip functions as a <strong>universal integration layer</strong> between different AI systems, 
-                    enabling seamless context transfer and conversation continuity across platforms.
-                </p>
-                
-                <div class="specs-section">
-                    <h3>🏗️ Integration Architecture</h3>
-                    <pre>
-┌─────────────┐
-│   Claude    │ ──┐
-└─────────────┘   │
-                  │    ┌──────────────────┐
-┌─────────────┐   ├───▶│  Gossip Format   │◀───┐
-│  ChatGPT    │ ──┘    │ (.gossip files)  │    │
-└─────────────┘        └──────────────────┘    │
-                                                │
-┌─────────────┐                                 │
-│   Gemini    │ ────────────────────────────────┤
-└─────────────┘                                 │
-                                                │
-┌─────────────┐                                 │
-│    Grok     │ ────────────────────────────────┘
-└─────────────┘
-
-<strong>Universal Format = Universal Compatibility</strong></pre>
-                </div>
-                
-                <div class="specs-section">
-                    <h3>🔌 Integration Capabilities</h3>
-                    <div class="integration-grid">
-                        <div class="integration-card">
-                            <h4>Cross-Platform Transfer</h4>
-                            <p>Move conversations between any AI systems without context loss</p>
-                        </div>
-                        <div class="integration-card">
-                            <h4>API Integration</h4>
-                            <p>Programmatic access via Python library and REST endpoints</p>
-                        </div>
-                        <div class="integration-card">
-                            <h4>File System Integration</h4>
-                            <p>Base64-encoded attachments travel with context</p>
-                        </div>
-                        <div class="integration-card">
-                            <h4>Workflow Integration</h4>
-                            <p>Chain multiple AI systems in automated pipelines</p>
-                        </div>
-                        <div class="integration-card">
-                            <h4>Browser Integration</h4>
-                            <p>One-click capture from any web-based AI interface</p>
-                        </div>
-                        <div class="integration-card">
-                            <h4>Storage Integration</h4>
-                            <p>Compatible with cloud storage, Git, databases</p>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="specs-section">
-                    <h3>📋 Gossip File Format (.gossip)</h3>
-                    <p>JSON-based portable format with universal AI compatibility</p>
-                    <pre>{
-  "version": "1.0",
-  "gossip_id": "unique-identifier",
-  "created": "2025-12-17T00:00:00Z",
-  "metadata": {
-    "topic": "Conversation topic",
-    "source_ai": "claude",
-    "created_by": "Gossip v1.0"
-  },
-  "context": {
-    "summary": "Full conversation context...",
-    "key_points": ["Point 1", "Point 2"],
-    "open_questions": ["Question 1"]
-  },
-  "files": [
-    {
-      "name": "document.pdf",
-      "type": "application/pdf",
-      "encoding": "base64",
-      "data": "base64-encoded-content"
-    }
-  ],
-  "continuation": "Next instruction..."
-}</pre>
-                </div>
-                
-                <div class="specs-section">
-                    <h3>🌐 System Interoperability Benefits</h3>
-                    <ul style="line-height: 2; margin-left: 20px;">
-                        <li><strong>No Vendor Lock-In:</strong> Switch AI providers freely</li>
-                        <li><strong>Multi-AI Workflows:</strong> Use each AI's strengths in sequence</li>
-                        <li><strong>Disaster Recovery:</strong> Never lose conversation context</li>
-                        <li><strong>Collaborative Work:</strong> Share exact context with colleagues</li>
-                        <li><strong>System Redundancy:</strong> Continue if one AI is unavailable</li>
-                        <li><strong>Performance Optimization:</strong> Reset without losing context</li>
-                    </ul>
-                </div>
-                
-                <div class="specs-section">
-                    <h3>🛠️ Integration Examples</h3>
-                    <p><strong>Multi-System Workflow:</strong></p>
-                    <pre>1. Research with Claude → Create Gossip
-2. Code implementation with ChatGPT → Create Gossip
-3. Testing strategy with Gemini → Create Gossip
-4. Final review with Grok → Complete</pre>
-                    
-                    <p style="margin-top: 15px;"><strong>Backup & Recovery:</strong></p>
-                    <pre>1. Critical conversation in progress
-2. Create Gossip every 30 minutes
-3. System crash or limit hit
-4. Resume from last Gossip in any AI</pre>
-                    
-                    <p style="margin-top: 15px;"><strong>Team Collaboration:</strong></p>
-                    <pre>1. Developer A analyzes requirements with Claude
-2. Creates Gossip file
-3. Developer B imports to ChatGPT
-4. Continues implementation seamlessly</pre>
-                </div>
-                
-                <div class="success-box">
-                    <strong>✨ Open Standard:</strong> Gossip is designed to become a community-driven standard 
-                    for AI conversation portability. Build plugins, extensions, and integrations freely.
-                </div>
-            </div>
-        </div>
+<div class="wrap">
+  <header>
+    <h1>Gossip</h1>
+    <p>Save a summary of an AI conversation as a small file, then continue it in another AI.</p>
+  </header>
+  <main>
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="create" id="tab-create">Create</button>
+      <button class="tab" data-tab="resume" id="tab-resume">Open and resume</button>
+      <button class="tab" data-tab="about" id="tab-about">About</button>
     </div>
 
-    <script>
-        // Tab switching
-        function switchTab(tabName) {
-            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
-            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
-            
-            event.target.classList.add('active');
-            document.getElementById(tabName + '-tab').classList.add('active');
+    <section class="panel active" id="panel-create">
+      <label for="topic">Topic</label>
+      <input type="text" id="topic" placeholder="e.g. Planning the spring garden">
+      <label for="source-ai">The AI you were talking to</label>
+      <select id="source-ai">
+        <option value="claude">Claude</option>
+        <option value="chatgpt">ChatGPT</option>
+        <option value="gemini">Gemini</option>
+        <option value="grok">Grok</option>
+        <option value="other">Other</option>
+      </select>
+      <label for="summary">Summary of the conversation</label>
+      <textarea id="summary" placeholder="What you talked about, what you decided and why."></textarea>
+      <label for="keypoints">Key points and decisions (one per line)</label>
+      <textarea id="keypoints" placeholder="- Plant tomatoes after the last frost&#10;- Use the east bed for herbs"></textarea>
+      <label for="questions">Open questions or next steps (one per line)</label>
+      <textarea id="questions" placeholder="- Which drip system?"></textarea>
+      <label for="files">Attachments (optional, up to 32 MiB each)</label>
+      <input type="file" id="files" multiple>
+      <ul class="files" id="file-list"></ul>
+      <label for="continuation">What to do next when you resume</label>
+      <textarea id="continuation" placeholder="e.g. Help me draw the bed layout."></textarea>
+      <div class="buttons">
+        <button class="primary" id="generate">Make the Gossip file</button>
+        <button class="secondary" id="clear">Clear</button>
+      </div>
+      <div class="msg" id="create-msg"></div>
+      <div id="create-output" hidden>
+        <h3>Text to paste into another AI</h3>
+        <pre class="out" id="text-out"></pre>
+        <div class="buttons">
+          <button class="secondary" id="copy-text">Copy text</button>
+          <button class="primary" id="download-json">Download .gossip (JSON)</button>
+          <button class="primary" id="download-txt">Download .gossip.txt</button>
+        </div>
+        <h3>JSON</h3>
+        <pre class="out" id="json-out"></pre>
+        <div class="buttons"><button class="secondary" id="copy-json">Copy JSON</button></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-resume">
+      <label for="gossip-file">Open a .gossip or .gossip.txt file</label>
+      <input type="file" id="gossip-file" accept=".gossip,.json,.txt">
+      <label for="gossip-text">Or paste Gossip JSON or text</label>
+      <textarea id="gossip-text" placeholder="Paste here"></textarea>
+      <label for="target-ai">Where you will paste it</label>
+      <select id="target-ai">
+        <option value="universal">Any AI</option>
+        <option value="claude">Claude</option>
+        <option value="chatgpt">ChatGPT</option>
+        <option value="gemini">Gemini</option>
+        <option value="grok">Grok</option>
+      </select>
+      <div class="buttons"><button class="primary" id="make-resume">Make the resume prompt</button></div>
+      <div class="msg" id="resume-msg"></div>
+      <div id="resume-output" hidden>
+        <h3>Paste this into the other AI</h3>
+        <pre class="out" id="resume-out"></pre>
+        <div class="buttons"><button class="secondary" id="copy-resume">Copy prompt</button></div>
+        <h3 id="attach-title" hidden>Attachments in this file</h3>
+        <ul class="files" id="resume-files"></ul>
+      </div>
+    </section>
+
+    <section class="panel about" id="panel-about">
+      <h2>What Gossip is</h2>
+      <p>Gossip is a small file format and three tools (this page, a Python program and a Rust program) for
+         carrying a conversation from one AI to another. You write, or ask the AI to write, a summary with
+         key points and open questions. Gossip saves it as JSON (for tools) or as plain text (to paste into a chat).</p>
+      <h2>What it is not</h2>
+      <ul>
+        <li>It does not capture chats for you. There is no browser extension or connection to any AI service.</li>
+        <li>It does not compress or copy the whole conversation. It holds the summary you give it.</li>
+        <li>How well another AI continues depends on how good that summary is.</li>
+      </ul>
+      <h2>Privacy</h2>
+      <p>This page works offline and makes no network requests. Files you open stay on your computer.
+         Gossip files are not encrypted, so treat them like any other document.</p>
+      <h2>Format</h2>
+      <p>See SPECIFICATION.md and gossip.schema.json in the repository. Files from this page, the Python
+         edition and the Rust edition are byte-for-byte identical for the same record.</p>
+    </section>
+  </main>
+  <footer>Gossip 1.1 · created by Michael L. McKnight (ML), ML Innovations Research Lab · contributor: Korg (AI assistant) · MIT License</footer>
+</div>
+<script>
+"use strict";
+(function () {
+  // ── format core: mirrors gossip.py and rust/src/lib.rs exactly ──────────────────────────────
+  var VERSION = "1.1.0";
+  var FORMAT_VERSION = "1.1";
+  var CREATED_BY = "Gossip v1.1";
+  var MAX_FILE_BYTES = 64 * 1024 * 1024;
+  var MAX_ATTACHMENT_BYTES = 32 * 1024 * 1024;
+  var MAX_SAFE = 9007199254740991;
+  var MAX_JSON_DEPTH = 127;
+  var SEP = "\u2550".repeat(63);
+  var B64_LINE = 76;
+  var TEXT_TITLE = "AI Conversation Context Transfer File";
+  var TEXT_FORMAT_LINE = "Format: Gossip 1.1";
+  var LEGACY_TITLE = "Created by Gossip - Universal AI Integration Layer";
+  var DATA_NOTE = "Base64 copies of the attachments, so Gossip tools can restore them. AI readers can skip this section.";
+  var H_CONTEXT = "## CONVERSATION CONTEXT", H_KEY = "## KEY POINTS & DECISIONS", H_Q = "## OPEN QUESTIONS / NEXT STEPS",
+      H_FILES = "## ATTACHED FILES", H_CONT = "## CONTINUE FROM HERE:", H_INSTR = "## INSTRUCTIONS FOR AI SYSTEMS:",
+      H_DATA = "## ATTACHMENT DATA";
+  var SECTION_ORDER = [H_CONTEXT, H_KEY, H_Q, H_FILES, H_CONT, H_INSTR, H_DATA];
+  var INSTRUCTIONS = [
+    "This is a Gossip file: a summary of an earlier AI conversation that the user",
+    "wants to continue here. Read it, treat the key points and decisions as agreed",
+    "context, keep the open questions in mind, and continue from the \"Continue from",
+    "here\" section. If attachments are listed but you cannot see them, say so and",
+    "work from the summary."
+  ];
+  var TARGETS = ["universal", "claude", "chatgpt", "gemini", "grok"];
+  var TARGET_NOTES = {
+    universal: "",
+    claude: "[Note for Claude: this context comes from another AI conversation. Continue it with the same depth and care.]",
+    chatgpt: "[Note for ChatGPT: this context comes from another AI conversation. Continue it with the same level of detail.]",
+    gemini: "[Note for Gemini: this context comes from another AI conversation. Continue from where it left off.]",
+    grok: "[Note for Grok: this context comes from another AI conversation. Keep the same depth and pick up where it left off.]"
+  };
+  var MIME_TYPES = {
+    ".txt": "text/plain", ".pdf": "application/pdf", ".json": "application/json", ".png": "image/png",
+    ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".csv": "text/csv", ".md": "text/markdown",
+    ".py": "text/x-python", ".rs": "text/x-rust", ".js": "text/javascript", ".html": "text/html", ".xml": "text/xml",
+    ".zip": "application/zip", ".doc": "application/msword",
+    ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ".xls": "application/vnd.ms-excel",
+    ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+  };
+  var TOP_KEYS = ["version", "gossip_id", "created", "metadata", "context", "files", "continuation"];
+  var META_KEYS = ["topic", "source_ai", "created_by", "user_id"];
+  var CONTEXT_KEYS = ["summary", "key_points", "open_questions"];
+  var FILE_KEYS = ["name", "type", "size", "encoding", "data"];
+  var ID_RE = /^[A-Za-z0-9_.:-]{1,128}$/;
+  var CREATED_RE = /^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\.[0-9]{1,9})?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$/;
+  var SIZE_RE = /^(0|[1-9][0-9]{0,15})$/;
+  var B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  var Kind = { OK: 0, USAGE: 1, READ: 2, INVALID: 3, ATTACH: 4, EXTRACT: 5, WRITE: 6 };
+
+  function GossipError(message, kind) {
+    this.name = "GossipError";
+    this.message = message;
+    this.kind = kind === undefined ? Kind.INVALID : kind;
+  }
+  GossipError.prototype = Object.create(Error.prototype);
+  function fail(message) { throw new GossipError(message, Kind.INVALID); }
+  function has(obj, key) { return Object.prototype.hasOwnProperty.call(obj, key); }
+  function isObject(v) { return v !== null && typeof v === "object" && !Array.isArray(v); }
+
+  // decision policies (same tables as gossip.py, rust/src/policy.rs and scrawl/programs)
+  function escapePolicy(c) { return (c === 1 || c === 2 || c === 3) ? 1 : 0; }
+  function namePolicy(f) { for (var i = 0; i < 7; i++) { if (f[i]) return i + 1; } return 0; }
+  function entryPolicy(f) {
+    if (f[0]) return 1;
+    if (f[1]) return 2;
+    if (f[2]) return 10 + Math.min(f[2], 8);
+    var codes = [20, 21, 22, 23, 24];
+    for (var i = 0; i < 5; i++) { if (f[3 + i]) return codes[i]; }
+    return 0;
+  }
+
+  function show(value) {
+    var chars = Array.from(value), out = "";
+    for (var i = 0; i < chars.length && i < 40; i++) {
+      var o = chars[i].codePointAt(0);
+      out += (o < 0x20 || (o >= 0x7f && o <= 0x9f)) ? "\\u" + o.toString(16).padStart(4, "0") : chars[i];
+    }
+    return out + (chars.length > 40 ? "\u2026" : "");
+  }
+  function hasControl(value, multiline) {
+    for (var i = 0; i < value.length; i++) {
+      var o = value.charCodeAt(i);
+      if (o === 0x7f || (o < 0x20 && !(multiline && (o === 10 || o === 9)))) return true;
+    }
+    return false;
+  }
+  function cpCompare(a, b) {
+    var x = Array.from(a), y = Array.from(b);
+    for (var i = 0; i < x.length && i < y.length; i++) {
+      var d = x[i].codePointAt(0) - y[i].codePointAt(0);
+      if (d !== 0) return d;
+    }
+    return x.length - y.length;
+  }
+  function firstUnknown(obj, allowed) {
+    var extra = Object.keys(obj).filter(function (k) { return allowed.indexOf(k) < 0; });
+    if (!extra.length) return null;
+    extra.sort(cpCompare);
+    return extra[0];
+  }
+  function b64Ok(s) {
+    if (s.length % 4) return false;
+    if (!s.length) return true;
+    var pad = s.endsWith("==") ? 2 : s.endsWith("=") ? 1 : 0;
+    var body = s.slice(0, s.length - pad);
+    for (var i = 0; i < body.length; i++) { if (B64.indexOf(body[i]) < 0) return false; }
+    var last = B64.indexOf(body[body.length - 1]);
+    if (pad === 1 && (last & 3)) return false;
+    if (pad === 2 && (last & 15)) return false;
+    return true;
+  }
+  function b64Len(s) {
+    if (!s.length) return 0;
+    var pad = s.endsWith("==") ? 2 : s.endsWith("=") ? 1 : 0;
+    return s.length / 4 * 3 - pad;
+  }
+  function sizeOk(v) { return typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= MAX_SAFE; }
+  function utf8Len(s) { return new TextEncoder().encode(s).length; }
+  function lineClass(line) {
+    if (line.startsWith("\\")) return 1;
+    if (line.startsWith("#")) return 2;
+    if (line.startsWith("\u2550")) return 3;
+    return 0;
+  }
+
+  function checkLine(obj, key, path, required) {
+    if (!has(obj, key)) { if (required) fail("missing field '" + path + "'"); return null; }
+    var v = obj[key];
+    if (typeof v !== "string") fail("field '" + path + "' must be a string");
+    if (v === "") fail("field '" + path + "' must not be empty");
+    if (hasControl(v, false)) fail("field '" + path + "' must be one line without control characters");
+    return v;
+  }
+  function checkBlock(v, path, allowEmpty) {
+    if (typeof v !== "string") fail("field '" + path + "' must be a string");
+    if (v === "" && !allowEmpty) fail("field '" + path + "' must not be empty");
+    if (hasControl(v, true)) fail("field '" + path + "' contains a control character (only line breaks and tabs are allowed)");
+    return v;
+  }
+  function checkList(obj, key, path) {
+    if (!has(obj, key)) return [];
+    var v = obj[key];
+    if (!Array.isArray(v)) fail("field '" + path + "' must be a list");
+    return v.map(function (item, i) { return checkBlock(item, path + "[" + i + "]", false); });
+  }
+  function entryFlags(e, seen) {
+    if (!isObject(e)) return [1, 0, 0, 0, 0, 0, 0, 0];
+    var keys = FILE_KEYS.some(function (k) { return !has(e, k); }) || Object.keys(e).some(function (k) { return FILE_KEYS.indexOf(k) < 0; });
+    if (keys) return [0, 1, 0, 0, 0, 0, 0, 0];
+    var name = e.name, nf;
+    if (typeof name === "string") {
+      nf = [0, name === "" ? 1 : 0, utf8Len(name) > 255 ? 1 : 0, (name.indexOf("/") >= 0 || name.indexOf("\\") >= 0) ? 1 : 0,
+            (name === "." || name === "..") ? 1 : 0, hasControl(name, false) ? 1 : 0, seen.has(name) ? 1 : 0];
+    } else {
+      nf = [1, 0, 0, 0, 0, 0, 0];
+    }
+    var nameCode = namePolicy(nf);
+    var badType = (typeof e.type !== "string" || hasControl(e.type, false)) ? 1 : 0;
+    var badSize = sizeOk(e.size) ? 0 : 1;
+    var badEnc = e.encoding === "base64" ? 0 : 1;
+    var badB64 = (typeof e.data === "string" && b64Ok(e.data)) ? 0 : 1;
+    var mismatch = (!badSize && !badB64 && b64Len(e.data) !== e.size) ? 1 : 0;
+    return [0, 0, nameCode, badType, badSize, badEnc, badB64, mismatch];
+  }
+  var NAME_MESSAGES = { 11: "must be a string", 12: "must not be empty", 13: "must be at most 255 bytes",
+    14: "must be a plain file name without / or \\", 15: "must not be . or ..", 16: "must not contain control characters" };
+  function entryMessage(code, e, i) {
+    var p = "files[" + i + "]";
+    if (code === 1) return "field '" + p + "' must be an object";
+    if (code === 2) {
+      for (var k = 0; k < FILE_KEYS.length; k++) { if (!has(e, FILE_KEYS[k])) return "missing field '" + p + "." + FILE_KEYS[k] + "'"; }
+      return "unknown field '" + p + "." + show(firstUnknown(e, FILE_KEYS)) + "'";
+    }
+    if (NAME_MESSAGES[code]) return "field '" + p + ".name' " + NAME_MESSAGES[code];
+    if (code === 17) return "duplicate attachment name '" + show(e.name) + "'";
+    if (code === 20) return "field '" + p + ".type' must be a one-line string";
+    if (code === 21) return "field '" + p + ".size' must be a whole number from 0 to " + MAX_SAFE;
+    if (code === 22) return "field '" + p + ".encoding' must be \"base64\"";
+    if (code === 23) return "field '" + p + ".data' must be standard base64 (A-Z a-z 0-9 + / with = padding)";
+    if (code === 24) return "field '" + p + ".size' says " + e.size + " bytes but the data holds " + b64Len(e.data) + " bytes";
+    return "field '" + p + "' is not valid";
+  }
+
+  function validateRecord(raw) {
+    if (!isObject(raw)) fail("expected a JSON object at the top level");
+    var u = firstUnknown(raw, TOP_KEYS);
+    if (u !== null) fail("unknown field '" + show(u) + "'");
+    if (!has(raw, "version")) fail("missing field 'version'");
+    if (raw.version !== "1.0" && raw.version !== "1.1") fail("field 'version' must be \"1.0\" or \"1.1\"");
+    if (!has(raw, "gossip_id")) fail("missing field 'gossip_id'");
+    if (typeof raw.gossip_id !== "string") fail("field 'gossip_id' must be a string");
+    if (!ID_RE.test(raw.gossip_id)) fail("field 'gossip_id' must be 1-128 characters from A-Z a-z 0-9 _ . : -");
+    if (!has(raw, "created")) fail("missing field 'created'");
+    if (typeof raw.created !== "string") fail("field 'created' must be a string");
+    if (!CREATED_RE.test(raw.created)) fail("field 'created' must be an ISO 8601 time with a time zone, like 2026-12-17T04:23:42Z");
+    if (!has(raw, "metadata")) fail("missing field 'metadata'");
+    var meta = raw.metadata;
+    if (!isObject(meta)) fail("field 'metadata' must be an object");
+    u = firstUnknown(meta, META_KEYS);
+    if (u !== null) fail("unknown field 'metadata." + show(u) + "'");
+    var metadata = {};
+    [["topic", true], ["source_ai", true], ["created_by", false], ["user_id", false]].forEach(function (kr) {
+      var v = checkLine(meta, kr[0], "metadata." + kr[0], kr[1]);
+      if (v !== null) metadata[kr[0]] = v;
+    });
+    if (!has(raw, "context")) fail("missing field 'context'");
+    var ctx = raw.context;
+    if (!isObject(ctx)) fail("field 'context' must be an object");
+    u = firstUnknown(ctx, CONTEXT_KEYS);
+    if (u !== null) fail("unknown field 'context." + show(u) + "'");
+    if (!has(ctx, "summary")) fail("missing field 'context.summary'");
+    var summary = checkBlock(ctx.summary, "context.summary", false);
+    var keyPoints = checkList(ctx, "key_points", "context.key_points");
+    var questions = checkList(ctx, "open_questions", "context.open_questions");
+    var files = [];
+    if (has(raw, "files")) {
+      if (!Array.isArray(raw.files)) fail("field 'files' must be a list");
+      var seen = new Set();
+      raw.files.forEach(function (e, i) {
+        var code = entryPolicy(entryFlags(e, seen));
+        if (code) fail(entryMessage(code, e, i));
+        seen.add(e.name);
+        files.push({ name: e.name, type: e.type, size: e.size, encoding: "base64", data: e.data });
+      });
+    }
+    var continuation = "";
+    if (has(raw, "continuation")) continuation = checkBlock(raw.continuation, "continuation", true);
+    return { version: raw.version, gossip_id: raw.gossip_id, created: raw.created, metadata: metadata,
+             context: { summary: summary, key_points: keyPoints, open_questions: questions },
+             files: files, continuation: continuation };
+  }
+
+  function BadJSON() {}
+  function wellFormed(s) {
+    var out = "";
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      if (c >= 0xD800 && c <= 0xDBFF && i + 1 < s.length && s.charCodeAt(i + 1) >= 0xDC00 && s.charCodeAt(i + 1) <= 0xDFFF) {
+        out += s[i] + s[i + 1];
+        i++;
+      } else if (c >= 0xD800 && c <= 0xDFFF) {
+        throw new BadJSON();
+      } else {
+        out += s[i];
+      }
+    }
+    return out;
+  }
+  function clean(v, depth) {
+    if (Array.isArray(v)) {
+      if (depth + 1 > MAX_JSON_DEPTH) throw new BadJSON();
+      return v.map(function (x) { return clean(x, depth + 1); });
+    }
+    if (v !== null && typeof v === "object") {
+      if (depth + 1 > MAX_JSON_DEPTH) throw new BadJSON();
+      var out = {};
+      Object.keys(v).forEach(function (k) {
+        Object.defineProperty(out, wellFormed(k), { value: clean(v[k], depth + 1), enumerable: true, writable: true, configurable: true });
+      });
+      return out;
+    }
+    if (typeof v === "string") return wellFormed(v);
+    if (typeof v === "number" && !isFinite(v)) throw new BadJSON();
+    return v;
+  }
+  function parseJsonText(text) {
+    var raw;
+    try { raw = clean(JSON.parse(text), 0); } catch (e) { throw new GossipError("the file is not valid JSON", Kind.INVALID); }
+    return validateRecord(raw);
+  }
+
+  function blockLines(text) {
+    return text.split("\n").map(function (l) { return escapePolicy(lineClass(l)) ? "\\" + l : l; });
+  }
+  function bulletLines(items) {
+    var out = [];
+    items.forEach(function (item) {
+      var parts = item.split("\n");
+      out.push("\u2022 " + parts[0]);
+      for (var i = 1; i < parts.length; i++) out.push("  " + parts[i]);
+    });
+    return out;
+  }
+  function renderText(rec, includeData) {
+    if (includeData === undefined) includeData = true;
+    var m = rec.metadata;
+    var lines = ["# GOSSIP [ID: " + rec.gossip_id + "]", SEP, TEXT_TITLE, TEXT_FORMAT_LINE, SEP, "",
+      "**Topic:** " + m.topic, "**Source AI:** " + m.source_ai, "**Created:** " + rec.created];
+    if (has(m, "created_by")) lines.push("**Created by:** " + m.created_by);
+    if (has(m, "user_id")) lines.push("**User ID:** " + m.user_id);
+    function section(h, content) { lines.push("", SEP, h, ""); content.forEach(function (l) { lines.push(l); }); }
+    section(H_CONTEXT, blockLines(rec.context.summary));
+    section(H_KEY, bulletLines(rec.context.key_points));
+    section(H_Q, bulletLines(rec.context.open_questions));
+    if (rec.files.length) {
+      section(H_FILES, rec.files.map(function (f) { return "\u2022 " + f.name + " (" + (f.type || "unknown type") + ", " + f.size + " bytes)"; }));
+    }
+    if (rec.continuation) section(H_CONT, blockLines(rec.continuation));
+    section(H_INSTR, INSTRUCTIONS.slice());
+    if (includeData && rec.files.length) {
+      var data = [DATA_NOTE];
+      rec.files.forEach(function (f) {
+        data.push("", "name: " + f.name, "type: " + f.type, "size: " + f.size, "data:");
+        for (var i = 0; i < f.data.length; i += B64_LINE) data.push(f.data.slice(i, i + B64_LINE));
+      });
+      section(H_DATA, data);
+    }
+    lines.push("", SEP);
+    return lines.join("\n") + "\n";
+  }
+  function renderJson(rec) {
+    var meta = {};
+    META_KEYS.forEach(function (k) { if (has(rec.metadata, k)) meta[k] = rec.metadata[k]; });
+    var ordered = {
+      version: FORMAT_VERSION, gossip_id: rec.gossip_id, created: rec.created, metadata: meta,
+      context: { summary: rec.context.summary, key_points: rec.context.key_points.slice(), open_questions: rec.context.open_questions.slice() },
+      files: rec.files.map(function (f) { return { name: f.name, type: f.type, size: f.size, encoding: f.encoding, data: f.data }; }),
+      continuation: rec.continuation
+    };
+    return JSON.stringify(ordered, null, 2) + "\n";
+  }
+  function tfail(n, message) { throw new GossipError("line " + n + ": " + message, Kind.INVALID); }
+  function fieldAfter(line, prefix) {
+    if (line === prefix) return "";
+    if (line.startsWith(prefix + " ")) return line.slice(prefix.length + 1);
+    return null;
+  }
+  function parseText(text) {
+    var lines = text.split("\r\n").join("\n").split("\n");
+    if (lines.length && lines[lines.length - 1] === "") lines.pop();
+    var first = lines.length ? lines[0] : "";
+    if (!(first.startsWith("# GOSSIP [ID: ") && first.endsWith("]"))) tfail(1, "expected '# GOSSIP [ID: ...]'");
+    var gid = first.slice("# GOSSIP [ID: ".length, first.length - 1);
+    if (lines.length > 3 && lines[3] === LEGACY_TITLE) tfail(4, "this is a Gossip 1.0 text file; convert it with the Python edition");
+    var fixed = [[1, SEP], [2, TEXT_TITLE], [3, TEXT_FORMAT_LINE], [4, SEP], [5, ""]];
+    for (var f = 0; f < fixed.length; f++) {
+      var idx = fixed[f][0], want = fixed[f][1];
+      if (idx >= lines.length || lines[idx] !== want) tfail(idx + 1, want ? "expected '" + want + "'" : "expected an empty line");
+    }
+    var meta = {}, p = 6;
+    var heads = [["topic", "**Topic:**", true], ["source_ai", "**Source AI:**", true], ["created", "**Created:**", true],
+                 ["created_by", "**Created by:**", false], ["user_id", "**User ID:**", false]];
+    for (var h = 0; h < heads.length; h++) {
+      var value = p < lines.length ? fieldAfter(lines[p], heads[h][1]) : null;
+      if (value === null) { if (heads[h][2]) tfail(p + 1, "expected '" + heads[h][1] + " ...'"); continue; }
+      meta[heads[h][0]] = value;
+      p++;
+    }
+    if (p >= lines.length || lines[p] !== "") tfail(p + 1, "expected an empty line");
+    p++;
+    var sections = {}, sectionLine = {}, lastRank = -1;
+    for (;;) {
+      if (p >= lines.length || lines[p] !== SEP) tfail(p + 1, "expected a line of 63 '\u2550' characters");
+      if (p === lines.length - 1) break;
+      var header = lines[p + 1];
+      var rank = SECTION_ORDER.indexOf(header);
+      if (rank < 0) tfail(p + 2, "unknown section '" + show(header) + "'");
+      if (rank <= lastRank) tfail(p + 2, "section '" + header + "' is out of order or repeated");
+      lastRank = rank;
+      if (p + 2 >= lines.length || lines[p + 2] !== "") tfail(p + 3, "expected an empty line");
+      var q = p + 3;
+      while (q < lines.length && lines[q] !== SEP) q++;
+      if (q >= lines.length) tfail(p + 2, "section '" + header + "' does not end with a line of 63 '\u2550' characters");
+      if (q < p + 4 || lines[q - 1] !== "") tfail(q, "expected an empty line before the next section");
+      sections[header] = lines.slice(p + 3, q - 1);
+      sectionLine[header] = p + 4;
+      p = q;
+    }
+    if (!has(sections, H_CONTEXT)) throw new GossipError("the text has no '## CONVERSATION CONTEXT' section", Kind.INVALID);
+    function unblock(content) { return content.map(function (l) { return l.startsWith("\\") ? l.slice(1) : l; }).join("\n"); }
+    function unbullet(header) {
+      var items = [], start = sectionLine[header] || 0, content = sections[header] || [];
+      for (var k = 0; k < content.length; k++) {
+        var l = content[k];
+        if (l.startsWith("\u2022 ")) items.push(l.slice(2));
+        else if (l.startsWith("  ") && items.length) items[items.length - 1] += "\n" + l.slice(2);
+        else tfail(start + k, "expected a list item starting with '\u2022 ' or a continuation line starting with two spaces");
+      }
+      return items;
+    }
+    var keyPoints = unbullet(H_KEY), questions = unbullet(H_Q), files = [];
+    if (has(sections, H_DATA)) {
+      var content = sections[H_DATA], start = sectionLine[H_DATA];
+      if (!content.length || content[0] !== DATA_NOTE) tfail(start, "expected the attachment data note");
+      var k = 1;
+      while (k < content.length) {
+        if (content[k] !== "") tfail(start + k, "expected an empty line");
+        k++;
+        var entry = {};
+        var fk = ["name", "type", "size"];
+        for (var j = 0; j < 3; j++) {
+          var v = k < content.length ? fieldAfter(content[k], fk[j] + ":") : null;
+          if (v === null) tfail(start + k, "expected '" + fk[j] + ": ...'");
+          entry[fk[j]] = v;
+          k++;
         }
-        
-        // File handling
-        let uploadedFiles = [];
-        
-        document.getElementById('files').addEventListener('change', async function(e) {
-            const fileList = document.getElementById('file-list');
-            
-            for (let file of e.target.files) {
-                const reader = new FileReader();
-                reader.onload = function(event) {
-                    uploadedFiles.push({
-                        name: file.name,
-                        type: file.type,
-                        size: file.size,
-                        data: event.target.result.split(',')[1]
-                    });
-                    updateFileList();
-                };
-                reader.readAsDataURL(file);
-            }
-        });
-        
-        function updateFileList() {
-            const fileList = document.getElementById('file-list');
-            if (uploadedFiles.length === 0) {
-                fileList.style.display = 'none';
-                return;
-            }
-            
-            fileList.style.display = 'block';
-            fileList.innerHTML = uploadedFiles.map((file, index) => `
-                <div class="file-item">
-                    <span>📎 ${file.name} (${(file.size / 1024).toFixed(1)} KB)</span>
-                    <button class="remove-file" onclick="removeFile(${index})">Remove</button>
-                </div>
-            `).join('');
-        }
-        
-        function removeFile(index) {
-            uploadedFiles.splice(index, 1);
-            updateFileList();
-        }
-        
-        // Generate Gossip
-        function generateGossip() {
-            const topic = document.getElementById('topic').value;
-            const currentAI = document.getElementById('current-ai').value;
-            const summary = document.getElementById('summary').value;
-            const keypoints = document.getElementById('keypoints').value;
-            const openQuestions = document.getElementById('openquestions').value;
-            const continuePrompt = document.getElementById('continue-prompt').value;
-            
-            if (!topic || !summary) {
-                alert('Please fill in at least the Topic and Summary fields');
-                return;
-            }
-            
-            const gossip = {
-                version: "1.0",
-                gossip_id: generateId(),
-                created: new Date().toISOString(),
-                metadata: {
-                    topic: topic,
-                    source_ai: currentAI,
-                    created_by: "Gossip v1.0"
-                },
-                context: {
-                    summary: summary,
-                    key_points: keypoints.split('\n').filter(line => line.trim()),
-                    open_questions: openQuestions.split('\n').filter(line => line.trim())
-                },
-                files: uploadedFiles.map(f => ({
-                    name: f.name,
-                    type: f.type,
-                    size: f.size,
-                    encoding: "base64",
-                    data: f.data
-                })),
-                continuation: continuePrompt
-            };
-            
-            displayGossip(gossip);
-        }
-        
-        function displayGossip(gossip) {
-            const output = document.getElementById('gossip-output');
-            
-            const humanReadable = generateHumanReadableGossip(gossip);
-            const json = JSON.stringify(gossip, null, 2);
-            
-            output.innerHTML = `
-                <div class="success-box">
-                    <strong>✅ Gossip Generated Successfully!</strong><br>
-                    This portable format can be used with any AI system.
-                </div>
-                
-                <h3 style="margin-top: 20px;">Human-Readable Format (Copy to any AI):</h3>
-                <div class="output-box">${humanReadable}</div>
-                <button class="btn-secondary" onclick="copyToClipboard('human-readable')">📋 Copy to Clipboard</button>
-                
-                <h3 style="margin-top: 20px;">JSON Format (for system integration):</h3>
-                <div class="output-box" id="json-output">${json}</div>
-                <button class="btn-secondary" onclick="copyToClipboard('json')">📋 Copy JSON</button>
-                
-                <div class="button-group" style="margin-top: 20px;">
-                    <button class="btn-primary" onclick="downloadGossip('json')">💾 Download as .gossip</button>
-                    <button class="btn-primary" onclick="downloadGossip('txt')">💾 Download as .txt</button>
-                </div>
-            `;
-            
-            window.currentGossip = gossip;
-            window.currentHumanReadable = humanReadable;
-        }
-        
-        function generateHumanReadableGossip(g) {
-            let output = `# GOSSIP [ID: ${g.gossip_id}]
-═══════════════════════════════════════════════════════════
-AI Conversation Context Transfer File
-Created by Gossip - Universal AI Integration Layer
-═══════════════════════════════════════════════════════════
+        if (k >= content.length || content[k] !== "data:") tfail(start + k, "expected 'data:'");
+        k++;
+        var chunks = [];
+        while (k < content.length && content[k] !== "") { chunks.push(content[k]); k++; }
+        files.push({ name: entry.name, type: entry.type, size: SIZE_RE.test(entry.size) ? Number(entry.size) : entry.size,
+                     encoding: "base64", data: chunks.join("") });
+      }
+    } else if (has(sections, H_FILES)) {
+      throw new GossipError("the text lists attachments but has no '## ATTACHMENT DATA' section, so they cannot be restored" +
+        " (load the .gossip JSON file instead)", Kind.INVALID);
+    }
+    var created = meta.created;
+    delete meta.created;
+    return validateRecord({ version: FORMAT_VERSION, gossip_id: gid, created: created, metadata: meta,
+      context: { summary: unblock(sections[H_CONTEXT]), key_points: keyPoints, open_questions: questions },
+      files: files, continuation: unblock(sections[H_CONT] || []) });
+  }
+  function parseBytes(bytes) {
+    if (bytes.length > MAX_FILE_BYTES) throw new GossipError("the file is larger than 64 MiB", Kind.INVALID);
+    var text;
+    try { text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes); }
+    catch (e) { throw new GossipError("the file is not valid UTF-8 text", Kind.INVALID); }
+    return parseString(text);
+  }
+  function parseString(text) {
+    if (text.startsWith("\uFEFF")) text = text.slice(1);
+    var stripped = text.replace(/^[ \t\r\n]+/, "");
+    if (stripped.startsWith("{") || stripped.startsWith("[")) return parseJsonText(text);
+    if (text.startsWith("# GOSSIP [ID:")) return parseText(text);
+    if (!stripped) throw new GossipError("the file is empty", Kind.INVALID);
+    throw new GossipError("not a Gossip file (expected Gossip JSON or the Gossip text layout)", Kind.INVALID);
+  }
+  function resumePrompt(rec, target) {
+    if (!has(TARGET_NOTES, target)) throw new GossipError("unknown target AI '" + show(target) + "' (choose from " + TARGETS.join(", ") + ")", Kind.USAGE);
+    var note = TARGET_NOTES[target];
+    return renderText(rec, false) + (note ? "\n" + note + "\n" : "");
+  }
+  function stats(rec) {
+    return [["gossip_id", rec.gossip_id], ["topic", rec.metadata.topic], ["source_ai", rec.metadata.source_ai],
+      ["created", rec.created], ["format_version", rec.version], ["key_points", rec.context.key_points.length],
+      ["open_questions", rec.context.open_questions.length], ["attachments", rec.files.length],
+      ["attachment_bytes", rec.files.reduce(function (a, f) { return a + f.size; }, 0)],
+      ["json_bytes", utf8Len(renderJson(rec))], ["text_bytes", utf8Len(renderText(rec, true))]];
+  }
+  function mimeType(name) {
+    var dot = name.lastIndexOf(".");
+    var ext = dot > 0 ? name.slice(dot).toLowerCase() : "";
+    return has(MIME_TYPES, ext) ? MIME_TYPES[ext] : "application/octet-stream";
+  }
+  function nowIso() { return new Date().toISOString(); }
+  function newId() {
+    var b = new Uint8Array(6);
+    crypto.getRandomValues(b);
+    return "gossip_" + Array.from(b).map(function (x) { return x.toString(16).padStart(2, "0"); }).join("");
+  }
+  function bytesToB64(bytes) {
+    var s = "";
+    for (var i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+  function b64ToBytes(s) {
+    var bin = atob(s), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function cleanListLines(text) {
+    return text.split(/\r?\n/).map(function (l) { return l.replace(/^\s*(?:[-*\u2022])\s+/, "").trim(); })
+               .filter(function (l) { return l !== ""; });
+  }
 
-**Topic:** ${g.metadata.topic}
-**Source AI:** ${g.metadata.source_ai}
-**Created:** ${new Date(g.created).toLocaleString()}
+  window.GossipCore = { VERSION: VERSION, FORMAT_VERSION: FORMAT_VERSION, Kind: Kind, GossipError: GossipError,
+    validateRecord: validateRecord, parseBytes: parseBytes, parseString: parseString, renderJson: renderJson,
+    renderText: renderText, resumePrompt: resumePrompt, stats: stats, mimeType: mimeType, cleanListLines: cleanListLines,
+    show: show, escapePolicy: escapePolicy, namePolicy: namePolicy, entryPolicy: entryPolicy };
 
-═══════════════════════════════════════════════════════════
-## CONVERSATION CONTEXT
+  // ── page: every value from the user or a file goes in through textContent, never as HTML ──────
+  function $(id) { return document.getElementById(id); }
+  function setMsg(el, text, ok) { el.textContent = text; el.className = "msg " + (text ? (ok ? "ok" : "err") : ""); }
+  function download(bytesOrText, filename, type) {
+    var url = URL.createObjectURL(new Blob([bytesOrText], { type: type }));
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+  function copy(text, msgEl) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { setMsg(msgEl, "Copied.", true); },
+        function () { setMsg(msgEl, "Copy failed. Select the text and copy it by hand.", false); });
+    } else {
+      setMsg(msgEl, "Copy is not available here. Select the text and copy it by hand.", false);
+    }
+  }
+  function safeFileName(id) { return id.replace(/[^A-Za-z0-9_.-]/g, "_"); }
 
-${g.context.summary}
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (tab) {
+    tab.addEventListener("click", function () {
+      Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (t) { t.classList.remove("active"); });
+      Array.prototype.forEach.call(document.querySelectorAll(".panel"), function (p) { p.classList.remove("active"); });
+      tab.classList.add("active");
+      $("panel-" + tab.getAttribute("data-tab")).classList.add("active");
+    });
+  });
 
-═══════════════════════════════════════════════════════════
-## KEY POINTS & DECISIONS
+  var attachments = [];
+  var current = null;
+  function renderFileList() {
+    var list = $("file-list");
+    list.replaceChildren();
+    attachments.forEach(function (f, i) {
+      var li = document.createElement("li");
+      var span = document.createElement("span");
+      span.textContent = f.name + " (" + f.size + " bytes)";
+      var btn = document.createElement("button");
+      btn.className = "secondary";
+      btn.textContent = "Remove";
+      btn.addEventListener("click", function () { attachments.splice(i, 1); renderFileList(); });
+      li.append(span, btn);
+      list.append(li);
+    });
+  }
+  $("files").addEventListener("change", function (e) {
+    var picked = Array.prototype.slice.call(e.target.files);
+    picked.forEach(function (file) {
+      if (file.size > MAX_ATTACHMENT_BYTES) { setMsg($("create-msg"), "Could not attach '" + show(file.name) + "': it is larger than 32 MiB", false); return; }
+      file.arrayBuffer().then(function (buf) {
+        var bytes = new Uint8Array(buf);
+        attachments.push({ name: file.name, type: mimeType(file.name), size: bytes.length, encoding: "base64", data: bytesToB64(bytes) });
+        renderFileList();
+      });
+    });
+    e.target.value = "";
+  });
+  $("generate").addEventListener("click", function () {
+    setMsg($("create-msg"), "", true);
+    var raw = {
+      version: FORMAT_VERSION, gossip_id: newId(), created: nowIso(),
+      metadata: { topic: $("topic").value.trim(), source_ai: $("source-ai").value, created_by: CREATED_BY },
+      context: { summary: $("summary").value.split("\r\n").join("\n"), key_points: cleanListLines($("keypoints").value),
+                 open_questions: cleanListLines($("questions").value) },
+      files: attachments.slice(), continuation: $("continuation").value.split("\r\n").join("\n")
+    };
+    try {
+      current = validateRecord(raw);
+    } catch (err) {
+      $("create-output").hidden = true;
+      setMsg($("create-msg"), "Not saved: " + err.message, false);
+      return;
+    }
+    $("text-out").textContent = renderText(current, false);
+    $("json-out").textContent = renderJson(current);
+    $("create-output").hidden = false;
+    setMsg($("create-msg"), "Ready. Download the file or copy the text.", true);
+  });
+  $("copy-text").addEventListener("click", function () { if (current) copy(renderText(current, false), $("create-msg")); });
+  $("copy-json").addEventListener("click", function () { if (current) copy(renderJson(current), $("create-msg")); });
+  $("download-json").addEventListener("click", function () { if (current) download(renderJson(current), safeFileName(current.gossip_id) + ".gossip", "application/json"); });
+  $("download-txt").addEventListener("click", function () { if (current) download(renderText(current, true), safeFileName(current.gossip_id) + ".gossip.txt", "text/plain"); });
+  $("clear").addEventListener("click", function () {
+    ["topic", "summary", "keypoints", "questions", "continuation"].forEach(function (id) { $(id).value = ""; });
+    attachments = [];
+    current = null;
+    renderFileList();
+    $("create-output").hidden = true;
+    setMsg($("create-msg"), "", true);
+  });
 
-${g.context.key_points.map(point => `• ${point.replace(/^-\s*/, '')}`).join('\n')}
-
-═══════════════════════════════════════════════════════════
-## OPEN QUESTIONS / NEXT STEPS
-
-${g.context.open_questions.map(q => `• ${q.replace(/^-\s*/, '')}`).join('\n')}`;
-
-            if (g.files && g.files.length > 0) {
-                output += `\n\n═══════════════════════════════════════════════════════════
-## ATTACHED FILES
-
-${g.files.map(f => `• ${f.name} (${f.type}, ${(f.size / 1024).toFixed(1)} KB)`).join('\n')}
-
-[Files are base64-encoded in the full Gossip JSON format]`;
-            }
-
-            if (g.continuation) {
-                output += `\n\n═══════════════════════════════════════════════════════════
-## CONTINUE FROM HERE:
-
-${g.continuation}`;
-            }
-
-            output += `\n\n═══════════════════════════════════════════════════════════
-## INSTRUCTIONS FOR AI SYSTEMS:
-
-This is a Gossip file - a universal context transfer format for AI systems.
-Please read this entire context carefully. This represents a conversation 
-from another AI system (${g.metadata.source_ai}) that should continue seamlessly 
-in your system.
-
-Treat this as if you've been having this conversation yourself. Reference 
-the key points and decisions made, acknowledge the open questions, and pick 
-up from the "Continue from here" section.
-
-If files are referenced but not accessible in your system, acknowledge them 
-and proceed based on the context provided.
-
-Gossip enables AI interoperability. Honor the context and maintain continuity.
-═══════════════════════════════════════════════════════════`;
-
-            return output;
-        }
-        
-        // Generate resume prompt
-        function generateResume() {
-            const gossipFile = document.getElementById('gossip-file').files[0];
-            const gossipText = document.getElementById('gossip-text').value;
-            const targetAI = document.getElementById('target-ai').value;
-            
-            if (!gossipFile && !gossipText) {
-                alert('Please upload a Gossip file or paste Gossip text');
-                return;
-            }
-            
-            if (gossipFile) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    processGossipForResume(e.target.result, targetAI);
-                };
-                reader.readAsText(gossipFile);
-            } else {
-                processGossipForResume(gossipText, targetAI);
-            }
-        }
-        
-        function processGossipForResume(text, targetAI) {
-            let gossip;
-            
-            try {
-                gossip = JSON.parse(text);
-            } catch {
-                const resumePrompt = text;
-                displayResumePrompt(resumePrompt, targetAI);
-                return;
-            }
-            
-            const resumePrompt = generateOptimizedPrompt(gossip, targetAI);
-            displayResumePrompt(resumePrompt, targetAI);
-        }
-        
-        function generateOptimizedPrompt(gossip, targetAI) {
-            const basePrompt = generateHumanReadableGossip(gossip);
-            
-            const optimizations = {
-                'claude': '\n\n[Gossip Integration Note for Claude: This context comes from another AI system. Please maintain the analytical depth and reasoning quality established in the original conversation.]',
-                'chatgpt': '\n\n[Gossip Integration Note for ChatGPT: Continue this conversation with the same level of detail and context awareness as the original AI system.]',
-                'gemini': '\n\n[Gossip Integration Note for Gemini: This is a Gossip context transfer from another AI. Please continue seamlessly from where the previous system left off.]',
-                'grok': '\n\n[Gossip Integration Note for Grok: Picking up from another AI via Gossip. Keep the same energy and depth.]',
-                'universal': ''
-            };
-            
-            return basePrompt + (optimizations[targetAI] || optimizations['universal']);
-        }
-        
-        function displayResumePrompt(prompt, targetAI) {
-            const output = document.getElementById('resume-output');
-            
-            output.innerHTML = `
-                <div class="success-box">
-                    <strong>✅ Resume Prompt Generated!</strong><br>
-                    Optimized for: ${targetAI === 'universal' ? 'Universal AI Integration' : targetAI.toUpperCase()}
-                </div>
-                
-                <h3 style="margin-top: 20px;">Copy this and paste into ${targetAI === 'universal' ? 'any AI system' : targetAI.toUpperCase()}:</h3>
-                <div class="output-box">${prompt}</div>
-                
-                <button class="btn-primary" onclick="copyResumePrompt()">📋 Copy Resume Prompt</button>
-            `;
-            
-            window.currentResumePrompt = prompt;
-        }
-        
-        // Utility functions
-        function generateId() {
-            return 'gossip_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
-        }
-        
-        function copyToClipboard(type) {
-            const text = type === 'json' ? 
-                JSON.stringify(window.currentGossip, null, 2) : 
-                window.currentHumanReadable;
-            
-            navigator.clipboard.writeText(text).then(() => {
-                alert('Copied to clipboard!');
-            });
-        }
-        
-        function copyResumePrompt() {
-            navigator.clipboard.writeText(window.currentResumePrompt).then(() => {
-                alert('Resume prompt copied to clipboard!');
-            });
-        }
-        
-        function downloadGossip(format) {
-            let content, filename, mimeType;
-            
-            if (format === 'json') {
-                content = JSON.stringify(window.currentGossip, null, 2);
-                filename = `gossip_${window.currentGossip.gossip_id}.gossip`;
-                mimeType = 'application/json';
-            } else {
-                content = window.currentHumanReadable;
-                filename = `gossip_${window.currentGossip.gossip_id}.txt`;
-                mimeType = 'text/plain';
-            }
-            
-            const blob = new Blob([content], { type: mimeType });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = filename;
-            a.click();
-            URL.revokeObjectURL(url);
-        }
-        
-        function clearForm() {
-            document.getElementById('topic').value = '';
-            document.getElementById('summary').value = '';
-            document.getElementById('keypoints').value = '';
-            document.getElementById('openquestions').value = '';
-            document.getElementById('continue-prompt').value = '';
-            uploadedFiles = [];
-            updateFileList();
-            document.getElementById('gossip-output').innerHTML = '';
-        }
-    </script>
+  function showResume(rec) {
+    $("resume-out").textContent = resumePrompt(rec, $("target-ai").value);
+    var list = $("resume-files");
+    list.replaceChildren();
+    rec.files.forEach(function (f) {
+      var li = document.createElement("li");
+      var span = document.createElement("span");
+      span.textContent = f.name + " (" + (f.type || "unknown type") + ", " + f.size + " bytes)";
+      var btn = document.createElement("button");
+      btn.className = "secondary";
+      btn.textContent = "Save";
+      btn.addEventListener("click", function () { download(b64ToBytes(f.data), f.name, "application/octet-stream"); });
+      li.append(span, btn);
+      list.append(li);
+    });
+    $("attach-title").hidden = rec.files.length === 0;
+    $("resume-output").hidden = false;
+    setMsg($("resume-msg"), "Loaded '" + show(rec.metadata.topic) + "'.", true);
+  }
+  function resumeFrom(fn) {
+    try {
+      showResume(fn());
+    } catch (err) {
+      $("resume-output").hidden = true;
+      setMsg($("resume-msg"), "Could not open it: " + (err && err.message ? err.message : String(err)), false);
+    }
+  }
+  $("make-resume").addEventListener("click", function () {
+    var file = $("gossip-file").files[0];
+    var pasted = $("gossip-text").value;
+    if (file) {
+      if (file.size > MAX_FILE_BYTES) { setMsg($("resume-msg"), "Could not open it: the file is larger than 64 MiB", false); return; }
+      file.arrayBuffer().then(function (buf) { resumeFrom(function () { return parseBytes(new Uint8Array(buf)); }); });
+    } else if (pasted) {
+      resumeFrom(function () { return parseString(pasted); });
+    } else {
+      setMsg($("resume-msg"), "Open a file or paste a Gossip first.", false);
+    }
+  });
+})();
+</script>
 </body>
 </html>

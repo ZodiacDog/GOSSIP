@@ -1,15 +1,11 @@
 # Authors
 
-Developed and created by ML Innovations Research Lab (Michael L. McKnight).
-
-## Primary author
-
-**Michael L. McKnight** (ML Innovations Research Lab), Pheba, Mississippi.
+Gossip was created by **Michael L. McKnight** (ML), ML Innovations Research Lab, Pheba, Mississippi.
 
 ## Contributors
 
-**Korg** (AI assistant, Grok Bot): 2026 repository audit — made
-`Gossip.load` accept the human-readable demo format, fixed the inverted
-“compression ratio,” and withdrew unverified 93–98% accuracy claims.
+**Korg** (AI assistant):
+- 2026-11: audit fixes (text loading, size statistics, removal of unverified claims).
+- 2026-12, version 1.1.0: browser XSS fix and Content Security Policy, safe attachment extraction, validation and JSON Schema, lossless text form, clean command-line errors, Rust and SCRAWL editions, cross-edition parity tests, and the rewritten README and specification.
 
 Contributors are also listed in the git history.

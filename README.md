@@ -1,282 +1,151 @@
-# 💬 Gossip
+# Gossip
 
-**Universal AI System Integration Layer**
+**Carry an AI conversation from one assistant to another.**
 
-*Let your AIs talk about what they discussed with you*
+Gossip saves a short summary of a conversation (what you talked about, what you decided, what is still open, and any files you shared) in one small file. Open that file in another AI (Claude, ChatGPT, Gemini, Grok, or anything else that reads text) and pick up where you left off.
 
----
+It helps when you hit a usage limit, when a chat breaks, or when you simply want a second opinion from a different assistant without explaining everything again.
 
-## 🎯 The Integration Problem
-
-AI conversations are trapped in silos. When you:
-- Hit Claude's usage limit
-- Want ChatGPT's perspective on a Claude discussion
-- Experience a system failure
-- Need to share context with a colleague using Gemini
-- Watch long conversations slow to a crawl
-
-**You lose context. You start over. The hot iron cools.**
-
-Current AI systems don't interoperate. There's no standard way to transfer conversation context between platforms. Until now.
+Version 1.1.0 · MIT license · created by Michael L. McKnight, ML Innovations Research Lab
 
 ---
 
-## 💡 What is Gossip?
-
-Gossip is a **universal integration layer** for AI conversations. It creates portable context files that work with any AI system, solving the fundamental interoperability problem.
-
-```
-┌─────────────┐
-│   Claude    │ ─┐
-└─────────────┘  │
-                 │    ┌──────────────┐
-┌─────────────┐  ├───▶│    Gossip    │◀──┐
-│  ChatGPT    │ ─┘    │  Integration │   │
-└─────────────┘       │    Layer     │   │
-                      └──────────────┘   │
-┌─────────────┐                          │
-│   Gemini    │ ─────────────────────────┤
-└─────────────┘                          │
-                                         │
-┌─────────────┐                          │
-│    Grok     │ ─────────────────────────┘
-└─────────────┘
-
-        Universal Format = Universal Compatibility
-```
-
-### System Integration Features
-
-✅ **Cross-Platform Transfer**: Move conversations between any AI systems  
-✅ **Context Preservation**: Full reasoning chains, not just text logs  
-✅ **Zero Lock-In**: Your data, portable everywhere  
-✅ **File Support**: Attachments travel with context  
-✅ **API-Ready**: JSON format for programmatic integration  
-✅ **Privacy-First**: Everything runs locally, no servers
-
----
-
-## 🚀 Quick Start
-
-### Browser Tool (No Installation)
-
-1. **Download and open `Gossip.html`**
-2. **Fill in your conversation details**
-3. **Click "Generate Gossip"**
-4. **Copy and paste into any AI**
-
-**Done.** The new AI picks up exactly where you left off.
-
-### Python Integration
-
-```bash
-pip install -e ".[dev]"   # or: pip install pytest && PYTHONPATH=. python -m pytest -q
-python -m pytest -q
-python gossip.py info DEMO_this_conversation.gossip.txt
-```
-
-```python
-from gossip import Gossip
-
-# Create portable context
-g = Gossip(
-    topic="Space-based Solar Power",
-    summary="Discussed exawatt-scale orbital systems...",
-    source_ai="claude",
-    key_points=["2050 timeline", "SpaceX partnership"],
-    open_questions=["Cost sensitivity?", "Radiation shielding?"]
-)
-
-g.add_file("proposal.pdf")
-g.save("conversation.gossip")
-
-# Resume anywhere
-loaded = Gossip.load("conversation.gossip")
-prompt = loaded.generate_resume_prompt(target_ai="chatgpt")
-# Paste prompt into ChatGPT → Seamless continuation
-```
-
----
-
-## 🔗 System Integration Architecture
-
-### How Gossip Enables AI Interoperability
-
-**Traditional Approach** (Broken):
-```
-Claude conversation → Hit limit → Start over with ChatGPT
-Lost: All context, reasoning, decisions, momentum
-```
-
-**Gossip Integration** (Works):
-```
-Claude conversation → Create Gossip → Load in ChatGPT
-Preserved: Complete context, reasoning chains, continuity
-```
-
-### Integration Capabilities
-
-- **Cross-Platform Transfer**: Seamless AI-to-AI context migration
-- **Format Layer**: Universal .gossip files (JSON-based, 5-20 KB)
-- **Transport Layer**: File system, cloud storage, Git-compatible
-- **AI Layer**: System-agnostic with platform-specific optimizations
-
----
-
-## 💎 Real-World Integration Scenarios
-
-### Multi-AI Workflow
-```
-Research:        Claude (analytical depth)
-   ↓ Gossip
-Implementation:  ChatGPT (code generation)
-   ↓ Gossip
-Testing:         Gemini (alternative perspective)
-   ↓ Gossip
-Review:          Grok (fresh evaluation)
-```
-
-### Usage Limit Management
-```
-9:00 AM  - Start with Claude
-11:00 AM - Create Gossip (hit limit) → Load in ChatGPT
-2:00 PM  - Create Gossip → Load back in Claude
-```
-
-### Team Collaboration
-```
-Dev A: Requirements analysis with Claude → Create Gossip
-Dev B: Load Gossip in ChatGPT → Implementation
-Dev C: Load updated Gossip in Gemini → Testing
-```
-
----
-
-## 📦 What's Included
-
-1. **Gossip.html** - Complete browser tool (no installation)
-2. **gossip.py** - Python library & CLI for automation
-3. **README.md** - This file
-4. **SPECIFICATION.md** - Format documentation
-
----
-
-## 🛠️ Technical Details
-
-### File Format (.gossip)
-
-```json
-{
-  "version": "1.0",
-  "gossip_id": "gossip_abc123",
-  "created": "2025-12-17T00:00:00Z",
-  "metadata": {
-    "topic": "Project discussion",
-    "source_ai": "claude"
-  },
-  "context": {
-    "summary": "Full context...",
-    "key_points": ["Decision 1", "Decision 2"],
-    "open_questions": ["Question 1"]
-  },
-  "files": [{
-    "name": "doc.pdf",
-    "encoding": "base64",
-    "data": "..."
-  }],
-  "continuation": "Next step..."
-}
-```
+## What Gossip is, and what it is not
 
-### What is actually measured
+**It is** a simple, readable file format plus tools to create, check, convert and open those files. You (or an AI you ask) write the summary. Gossip packages it, keeps it intact, and turns it into a prompt you can paste anywhere.
 
-The 93–98% “context accuracy / success rate” table that previously appeared
-here was **not accompanied by a test harness or recorded protocol**, and it
-was **not reproduced** in the 2026-11 audit. Those figures are withdrawn.
+**It is not** an automatic way to copy a whole chat history, a browser extension, a cloud service, or an official standard that AI companies support. There is no web API and no compression. Gossip files are not encrypted, so treat them like any other document that may hold private information.
 
-What this repository does measure:
+## How it works
 
-- `Gossip.save` / `Gossip.load` round-trip for JSON and for the
-  human-readable text format (see `tests/test_gossip.py`).
-- The included demo, `DEMO_this_conversation.gossip.txt`, now loads.
-  A JSON copy is `DEMO_this_conversation.gossip`.
-- Size comparison of the two encodings of the *same* summary (not
-  compression of an original transcript). On the demo, compact JSON is
-  **76.7%** the size of the text form (3729 vs 4861 bytes). The old CLI
-  “Compression Ratio” printed `human/json`, so a *larger* text file was
-  reported as 478.6% “compression.” That formula is gone.
+1. **Create** a Gossip file: a topic, a summary, key points, open questions, what to do next, and optional attachments.
+2. **Carry** it: the file is plain text (JSON, or an easy-to-read text layout). Email it, save it, keep it in a project folder.
+3. **Resume**: Gossip turns the file into a prompt. Paste it into any AI and continue.
 
----
+## Get started
 
-## 🌟 Why Gossip Matters
+### In your browser (nothing to install)
 
-**Before Gossip**:
-- Conversations trapped per AI
-- Context lost at system boundaries
-- No way to chain AI strengths
-- Usage limits = start over
+Download [Gossip.html](Gossip.html) and open it in any modern browser. Everything runs on your computer; nothing is uploaded.
 
-**After Gossip**:
-- Move conversations freely
-- Perfect context transfer
-- Multi-AI workflows
-- Seamless continuity
+- **Create** tab: fill in the form, attach files if you like, press *Make the Gossip file*, then download the file or copy the text.
+- **Open and resume** tab: open a Gossip file (or paste one), pick the AI you are moving to, press *Make the resume prompt*, and copy it. Attachments can be saved back to disk.
 
----
+### Python (3.10 or newer)
 
-## 🚧 Roadmap
+    git clone https://github.com/ZodiacDog/GOSSIP.git
+    cd GOSSIP
+    pip install .            # installs the 'gossip' command (or run: python gossip.py ...)
 
-**v1.0** (Current): Core format, browser tool, Python library  
-**v1.1** (Next): Browser extension, real-time capture, diffs  
-**v2.0** (Future): Native integrations, streaming, encryption
+    gossip create --topic "Garden plan" --summary "We planned the spring beds." \
+        --key-point "Tomatoes go in the north bed" --question "Which mulch?" \
+        --continuation "Pick a mulch and order seeds." --files layout.png --output garden.gossip
+    gossip resume garden.gossip --target claude      # prints a prompt to paste
+    gossip info garden.gossip                        # what the file holds
+    gossip validate garden.gossip                    # is it a valid Gossip file?
+    gossip convert garden.gossip --to txt --output garden.gossip.txt
+    gossip extract garden.gossip layout.png --out-dir restored
 
----
+From Python code:
 
-## 🤝 Contributing
+    from gossip import Gossip
 
-Gossip is an **open standard**. Build:
-- Browser extensions for one-click capture
-- Native AI platform integrations
-- Language libraries (JavaScript, Rust, Go)
-- Analysis and search tools
+    g = Gossip(topic="Garden plan", summary="We planned the spring beds.",
+               key_points=["Tomatoes go in the north bed"], source_ai="claude")
+    g.add_file("layout.png")
+    g.save("garden.gossip")          # JSON; a path ending in .txt gets the text layout
+    print(Gossip.load("garden.gossip").generate_resume_prompt("chatgpt"))
 
-**No restrictions. Build freely.**
+### Rust
 
----
+    cargo build --release --manifest-path rust/Cargo.toml
+    rust/target/release/gossip info garden.gossip
 
-## ❓ FAQ
+Same commands, same messages, same output bytes as the Python edition. The library is the crate in [rust/](rust/).
 
-**Q: Different from chat exports?**  
-A: Gossip stores a structured summary, key points, open questions, and a continuation prompt, not a full chat export. It does not compress an original transcript.
+### SCRAWL
 
-**Q: Will all AIs understand it?**  
-A: The file is plain text or JSON plus instructions for the receiving model. Transfer quality depends on how complete the summary is; no 93–98% success rate was measured in the 2026-11 audit.
+    ROSETTA=/path/to/rosetta python3 scrawl/gossip_scrawl.py info garden.gossip
 
-**Q: Can I automate it?**  
-A: Absolutely. Use Python library or build custom integrations.
+The SCRAWL edition runs on the [rosetta 1.4.0](https://github.com/ZodiacDog/SCRAWL-v1.1) virtual machine. SCRAWL works on numbers, not text, so this edition is a pairing: five SCRAWL programs make every decision Gossip makes (which lines need escaping, whether an attachment name is safe, which error applies to an attachment, whether a file may be written, and which exit code to return), and a small Python host does the reading, writing and text handling. See [scrawl/](scrawl/).
 
-**Q: File size limits?**  
-A: No hard limits. Keep under 1 MB for best compatibility. Typical: 5-20 KB.
+### Commands at a glance
 
-**Q: Is it secure?**  
-A: Runs locally, you control the files. Add encryption if needed.
+| Command | What it does |
+|---|---|
+| `create` | make a Gossip file (JSON, or the text layout for a .txt name) |
+| `resume` | print a prompt to paste into another AI (`--target universal, claude, chatgpt, gemini, grok`) |
+| `info` | show counts and sizes |
+| `validate` | check one or more files |
+| `convert` | switch between JSON and the text layout |
+| `extract` | save an attachment back to disk |
 
----
+Exit codes: 0 success, 2 wrong command-line usage, 3 a file could not be read or written, 4 not a valid Gossip file, 5 an attachment could not be added, 6 an attachment could not be extracted. Errors are one line, starting with `gossip: error:`. Existing files are never replaced unless you add `--force`.
 
-## 🎉 Get Started Now
+## The file
 
-1. Open **Gossip.html** in your browser
-2. Create your first Gossip from any AI conversation
-3. Test it by resuming in a different AI
-4. Experience seamless AI interoperability
+A Gossip file comes in two forms that hold exactly the same information and convert back and forth without loss:
 
----
+- **JSON** (`.gossip`), for tools. Its structure is published as [gossip.schema.json](gossip.schema.json).
+- **Text** (`.gossip.txt`), for people and for pasting into an AI. Attachments are kept at the end as base64 so nothing is lost.
 
-**💬 Gossip: Because AI conversations should be as portable as your documents.**
+    {
+      "version": "1.1",
+      "gossip_id": "gossip_3f9a1c2b7d4e",
+      "created": "2026-12-17T04:23:42.317Z",
+      "metadata": { "topic": "Garden plan", "source_ai": "claude", "created_by": "Gossip v1.1" },
+      "context": {
+        "summary": "We planned the spring beds.",
+        "key_points": ["Tomatoes go in the north bed"],
+        "open_questions": ["Which mulch?"]
+      },
+      "files": [],
+      "continuation": "Pick a mulch and order seeds."
+    }
 
-*Universal Integration Layer for AI Conversations*
+The full rules are in [SPECIFICATION.md](SPECIFICATION.md). See [DEMO_this_conversation.gossip.txt](DEMO_this_conversation.gossip.txt) for a real example.
 
+Files made by Gossip 1.0 still open. Version 1.0 text files (the older layout) open in the Python edition only; convert them once with `gossip convert old.gossip.txt --to json`.
 
-Repository: https://github.com/ZodiacDog/GOSSIP
+## Safety
 
-Contact: ML Innovations Research Lab (Michael L. McKnight), Pheba, Mississippi — ml.innovation.research.lab@gmail.com
+- **The browser tool never treats file contents as web code.** Everything from a file or the form is shown as plain text, and a strict Content Security Policy blocks any script except the tool's own. Both protections are tested separately in headless Chrome.
+- **Attachments cannot escape their folder.** Names with `/`, `\`, `.` or `..` are rejected when a file is opened. Extracting refuses to overwrite files (unless `--force`) and never writes through a symbolic link.
+- **Every file is checked when it is opened**, with a clear message naming the first problem. Files over 64 MiB and attachments over 32 MiB are refused.
+- Gossip files are not encrypted. Do not put passwords or secrets in them.
+
+## Four editions, one format
+
+Python, Rust, SCRAWL and the browser tool are tested against each other on every change. [scripts/parity.py](scripts/parity.py) feeds the same files (hand-picked edge cases, randomly generated records, damaged files and more than a hundred deliberately broken ones) to all four and requires the same output bytes, the same error messages and the same exit codes.
+
+## Gossip and Portable AI Memory
+
+[Portable AI Memory (PAM)](https://portable-ai-memory.org) is an open format for moving what an assistant has learned *about you* (preferences, skills, projects) between providers. Gossip moves one *conversation*: its summary, decisions, open questions and files. They solve neighbouring problems and can be used side by side. Gossip does not read or write PAM files today; a converter between the two would be optional and is not part of this release.
+
+## Testing
+
+    pip install -e ".[dev]" && pytest                          # Python
+    cargo test --manifest-path rust/Cargo.toml                 # Rust
+    ROSETTA=/path/to/rosetta pytest tests/test_scrawl.py       # SCRAWL decisions vs Python
+    (cd tests/browser && npm ci && npm test)                   # headless Chrome
+    python3 scripts/parity.py                                  # all four editions agree
+
+GitHub Actions runs all of these on every push and pull request.
+
+## Limits
+
+- Gossip is only as good as the summary in it. It does not capture a chat automatically.
+- AI assistants do not import Gossip files natively; you paste the prompt.
+- No encryption, no compression, no network features.
+- The SCRAWL edition needs the rosetta 1.4.0 binary and uses Python for text handling.
+- Not yet published to PyPI or crates.io (the name "gossip" on PyPI belongs to an unrelated project; this package is `gossip-context`).
+
+## Credits
+
+Created by **Michael L. McKnight** (ML), [ML Innovations Research Lab](https://github.com/ZodiacDog). Contributor: **Korg** (AI assistant). See [AUTHORS.md](AUTHORS.md) and [CHANGELOG.md](CHANGELOG.md).
+
+Questions and ideas: open an issue at https://github.com/ZodiacDog/GOSSIP/issues or write to ml.innovation.research.lab@gmail.com.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
