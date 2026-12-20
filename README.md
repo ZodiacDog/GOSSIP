@@ -144,7 +144,7 @@ GitHub Actions runs all of these on every push and pull request.
 
 Created by **Michael L. McKnight** (ML), [ML Innovations Research Lab](https://github.com/ZodiacDog). Contributor: **Korg** (AI assistant). See [AUTHORS.md](AUTHORS.md) and [CHANGELOG.md](CHANGELOG.md).
 
-Questions and ideas: open an issue at https://github.com/ZodiacDog/GOSSIP/issues or write to ml.innovation.research.lab@gmail.com.
+Questions and ideas: open an issue at https://github.com/ZodiacDog/GOSSIP/issues or write to ml.innovations.research.lab@gmail.com.
 
 ## License
 
