@@ -111,6 +111,7 @@ Files made by Gossip 1.0 still open. Version 1.0 text files (the older layout) o
 
 - **The browser tool never treats file contents as web code.** Everything from a file or the form is shown as plain text, and a strict Content Security Policy blocks any script except the tool's own. Both protections are tested separately in headless Chrome.
 - **Output files are never written through symbolic links.** create, resume, convert and save refuse an output path that is a symbolic link, even with --force, including dangling links.
+- **Output files are never written through hard links.** With --force, create, resume, convert, extract and save refuse a file that has more than one hard link, leaving the shared content unchanged.
 - **Attachments cannot escape their folder.** Names with `/`, `\`, `.` or `..` are rejected when a file is opened. Extracting refuses to overwrite files (unless `--force`) and never writes through a symbolic link.
 - **Every file is checked when it is opened**, with a clear message naming the first problem. Files over 64 MiB and attachments over 32 MiB are refused.
 - Gossip files are not encrypted. Do not put passwords or secrets in them.

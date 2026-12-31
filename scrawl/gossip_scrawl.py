@@ -53,6 +53,7 @@ class ScrawlDecider(gossip.Decider):
 
 
 def main(argv: list[str] | None = None) -> int:
+    gossip.configure_output()
     try:
         vm = VM()
     except RosettaMissingError as exc:

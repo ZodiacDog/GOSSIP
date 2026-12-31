@@ -206,6 +206,82 @@ fn no_follow(opts: &mut fs::OpenOptions) {
     let _ = opts;
 }
 
+#[cfg(unix)]
+fn multiple_links(f: &fs::File) -> std::io::Result<bool> {
+    use std::os::unix::fs::MetadataExt;
+    let m = f.metadata()?;
+    Ok(m.is_file() && m.nlink() > 1)
+}
+
+#[cfg(windows)]
+fn multiple_links(f: &fs::File) -> std::io::Result<bool> {
+    use std::ffi::c_void;
+    use std::os::windows::io::AsRawHandle;
+
+    if !f.metadata()?.is_file() {
+        return Ok(false);
+    }
+    // BY_HANDLE_FILE_INFORMATION; each FILETIME is a pair of 32-bit values.
+    #[repr(C)]
+    struct Info {
+        attributes: u32,
+        creation_time: [u32; 2],
+        last_access_time: [u32; 2],
+        last_write_time: [u32; 2],
+        volume_serial_number: u32,
+        file_size_high: u32,
+        file_size_low: u32,
+        number_of_links: u32,
+        file_index_high: u32,
+        file_index_low: u32,
+    }
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GetFileInformationByHandle(file: *mut c_void, info: *mut Info) -> i32;
+    }
+    let mut info = std::mem::MaybeUninit::<Info>::uninit();
+    // SAFETY: f owns a valid handle, and info points to writable memory of the expected layout.
+    if unsafe { GetFileInformationByHandle(f.as_raw_handle(), info.as_mut_ptr()) } == 0 {
+        return Err(std::io::Error::last_os_error());
+    }
+    // SAFETY: the successful call initialized info.
+    Ok(unsafe { info.assume_init() }.number_of_links > 1)
+}
+
+#[cfg(not(any(unix, windows)))]
+fn multiple_links(_f: &fs::File) -> std::io::Result<bool> {
+    Err(std::io::Error::new(
+        std::io::ErrorKind::Unsupported,
+        "cannot determine the number of hard links",
+    ))
+}
+
+fn write_opened(
+    mut f: fs::File,
+    path: &str,
+    data: &[u8],
+    force: bool,
+    kind: Kind,
+    message: &str,
+) -> R<()> {
+    let fail = || GossipError::new(format!("{}: {}", path, message), kind);
+    if force {
+        if multiple_links(&f).map_err(|_| fail())? {
+            return Err(GossipError::new(
+                format!(
+                    "{}: has multiple hard links; refusing to write through it",
+                    path
+                ),
+                kind,
+            ));
+        }
+        if f.metadata().map_err(|_| fail())?.is_file() {
+            f.set_len(0).map_err(|_| fail())?;
+        }
+    }
+    f.write_all(data).map_err(|_| fail())
+}
+
 fn write_output(path: &str, content: &str, force: bool) -> R<()> {
     let p = Path::new(path);
     if fs::symlink_metadata(p)
@@ -232,14 +308,22 @@ fn write_output(path: &str, content: &str, force: bool) -> R<()> {
     let mut opts = fs::OpenOptions::new();
     opts.write(true);
     if force {
-        opts.create(true).truncate(true);
+        opts.create(true);
     } else {
         opts.create_new(true);
     }
     no_follow(&mut opts);
-    opts.open(p)
-        .and_then(|mut f| f.write_all(content.as_bytes()))
-        .map_err(|_| GossipError::new(format!("{}: could not write the file", path), Kind::Write))
+    let f = opts.open(p).map_err(|_| {
+        GossipError::new(format!("{}: could not write the file", path), Kind::Write)
+    })?;
+    write_opened(
+        f,
+        path,
+        content.as_bytes(),
+        force,
+        Kind::Write,
+        "could not write the file",
+    )
 }
 
 fn emit(text: &str, output: Option<String>, force: bool) -> R<()> {
@@ -502,7 +586,7 @@ fn real_main(argv: &[String]) -> R<u32> {
             let mut opts = fs::OpenOptions::new();
             opts.write(true);
             if force {
-                opts.create(true).truncate(true);
+                opts.create(true);
             } else {
                 opts.create_new(true);
             }
@@ -513,8 +597,8 @@ fn real_main(argv: &[String]) -> R<u32> {
                 opts.mode(0o644);
             }
             let fail = || GossipError::new(format!("{}: could not write the attachment", dest), Kind::Extract);
-            let mut f = opts.open(dp).map_err(|_| fail())?;
-            f.write_all(&bytes).map_err(|_| fail())?;
+            let f = opts.open(dp).map_err(|_| fail())?;
+            write_opened(f, &dest, &bytes, force, Kind::Extract, "could not write the attachment")?;
             println!("wrote {} ({} bytes)", dest, entry.size);
             Ok(0)
         }

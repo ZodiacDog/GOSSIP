@@ -5,6 +5,13 @@
 ### Security
 - create, resume and convert with --output, and the Python save() method, refuse to write through a symbolic link, in the Python, Rust and SCRAWL editions. The exit code is 3, with or without --force, and the link's target is left unchanged. Previously --force overwrote the target, or created it when the link was dangling.
 - Rust edition: open output files and extracted attachments with the correct O_NOFOLLOW value on ARM, AArch64, PowerPC and m68k Linux.
+- create, resume, convert and extract with --force, and the Python save() and extract_file() methods, refuse to overwrite a file with multiple hard links, in the Python, Rust and SCRAWL editions. Previously --force also changed the content seen through the file's other names.
+
+### Fixed
+- Python and SCRAWL command-line output is always UTF-8, with LF line endings. Previously resume and convert --to txt could fail with UnicodeEncodeError on Windows when output was piped or redirected using a legacy encoding such as cp1252.
+
+### Changed
+- LICENSE names the copyright holder as Michael L. McKnight (ZodiacDog).
 
 ## 1.1.0 (2026-12-17)
 

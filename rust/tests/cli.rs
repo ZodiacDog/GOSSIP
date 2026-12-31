@@ -294,3 +294,80 @@ fn output_symlinks_are_refused() {
     assert_eq!(o.status.code(), Some(0), "{}", err(&o));
     assert_eq!(fs::read(&out).unwrap(), fs::read(&source).unwrap());
 }
+
+#[test]
+fn forced_writes_refuse_hard_links() {
+    let d = tmp();
+    let attachment = d.join("attachment.txt");
+    fs::write(&attachment, b"attachment data").unwrap();
+    let source = d.join("source.gossip");
+    let o = gossip(&[
+        "create",
+        "--topic",
+        "t",
+        "--summary",
+        "s",
+        "--files",
+        s(&attachment),
+        "--output",
+        s(&source),
+    ]);
+    assert_eq!(o.status.code(), Some(0), "{}", err(&o));
+    let target = d.join("target");
+    fs::write(&target, b"keep me").unwrap();
+    let link = d.join("hardlink");
+    fs::hard_link(&target, &link).unwrap();
+
+    let commands = [
+        (vec!["create", "--topic", "t", "--summary", "s"], 3),
+        (vec!["resume", s(&source)], 3),
+        (vec!["convert", s(&source), "--to", "txt"], 3),
+        (vec!["extract", s(&source), "attachment.txt"], 6),
+    ];
+    for (command, code) in &commands {
+        let mut args = command.clone();
+        args.extend(["--output", s(&link), "--force"]);
+        let o = gossip(&args);
+        assert_eq!(o.status.code(), Some(*code), "{}", err(&o));
+        assert!(o.stdout.is_empty());
+        assert_eq!(
+            err(&o).trim_end(),
+            format!(
+                "gossip: error: {}: has multiple hard links; refusing to write through it",
+                s(&link)
+            )
+        );
+        assert_eq!(fs::read(&target).unwrap(), b"keep me");
+    }
+
+    fs::remove_file(&target).unwrap();
+    let o = gossip(&[
+        "convert",
+        s(&source),
+        "--to",
+        "json",
+        "--output",
+        s(&link),
+        "--force",
+    ]);
+    assert_eq!(o.status.code(), Some(0), "{}", err(&o));
+    assert_eq!(fs::read(&link).unwrap(), fs::read(&source).unwrap());
+    fs::remove_dir_all(&d).unwrap();
+}
+
+#[test]
+fn stdout_is_utf8() {
+    let d = tmp();
+    let source = make(&d, "source.gossip", &[]);
+    for args in [
+        vec!["resume", s(&source)],
+        vec!["convert", s(&source), "--to", "txt"],
+    ] {
+        let o = gossip(&args);
+        assert_eq!(o.status.code(), Some(0), "{}", err(&o));
+        let text = String::from_utf8(o.stdout).unwrap();
+        assert!(text.contains('\u{2550}'));
+        assert!(!text.contains("\r\n"));
+    }
+    fs::remove_dir_all(&d).unwrap();
+}

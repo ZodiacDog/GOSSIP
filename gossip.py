@@ -30,6 +30,7 @@ import json
 import os
 import re
 import secrets
+import stat
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -981,7 +982,7 @@ class Gossip:
     ) -> str:
         """Write one attachment to disk. The default path is out_dir/<name>; attachment names can
         never contain path separators (validation rejects them), existing files are kept unless
-        force=True, and symbolic links are never written through."""
+        force=True, and symbolic links and hard links are never written through."""
         rec = self.record()
         entry = next((f for f in rec["files"] if f["name"] == filename), None)
         if entry is None:
@@ -995,10 +996,12 @@ class Gossip:
         if os.path.isdir(dest):
             raise GossipError(f"{dest}: is a directory", Kind.EXTRACT)
         payload = base64.b64decode(entry["data"], validate=True)
-        flags = os.O_WRONLY | os.O_CREAT | (os.O_TRUNC if force else os.O_EXCL) | getattr(os, "O_NOFOLLOW", 0)
+        flags = os.O_WRONLY | os.O_CREAT | (0 if force else os.O_EXCL) | getattr(os, "O_NOFOLLOW", 0)
         try:
             fd = os.open(dest, flags, 0o644)
             with os.fdopen(fd, "wb") as fh:
+                if force:
+                    prepare_overwrite(fh.fileno(), dest, Kind.EXTRACT)
                 fh.write(payload)
         except OSError:
             raise GossipError(f"{dest}: could not write the attachment", Kind.EXTRACT) from None
@@ -1085,6 +1088,15 @@ def read_input(filepath: str | os.PathLike[str]) -> bytes:
         raise GossipError(f"{shown}: could not read the file", Kind.READ) from None
 
 
+def prepare_overwrite(fd: int, path: str, kind: Kind) -> None:
+    # Check the opened file before truncating it, so other names for the same file stay unchanged.
+    info = os.fstat(fd)
+    if stat.S_ISREG(info.st_mode):
+        if info.st_nlink > 1:
+            raise GossipError(f"{path}: has multiple hard links; refusing to write through it", kind)
+        os.ftruncate(fd, 0)
+
+
 def write_output(path: str, content: str, force: bool) -> None:
     if os.path.islink(path):
         raise GossipError(f"{path}: is a symbolic link; refusing to write through it", Kind.WRITE)
@@ -1093,10 +1105,12 @@ def write_output(path: str, content: str, force: bool) -> None:
     if not force and os.path.lexists(path):
         raise GossipError(f"{path}: already exists (use --force to replace it)", Kind.WRITE)
     # Open without following a symbolic link, so a link swapped in after the check is refused too.
-    flags = os.O_WRONLY | os.O_CREAT | (os.O_TRUNC if force else os.O_EXCL) | getattr(os, "O_NOFOLLOW", 0)
+    flags = os.O_WRONLY | os.O_CREAT | (0 if force else os.O_EXCL) | getattr(os, "O_NOFOLLOW", 0)
     try:
         fd = os.open(path, flags, 0o666)
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
+            if force:
+                prepare_overwrite(fh.fileno(), path, Kind.WRITE)
             fh.write(content)
     except OSError:
         raise GossipError(f"{path}: could not write the file", Kind.WRITE) from None
@@ -1238,7 +1252,15 @@ def run(argv: list[str]) -> int:
     return 0
 
 
+def configure_output() -> None:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+    if hasattr(sys.stderr, "reconfigure"):
+        sys.stderr.reconfigure(encoding="utf-8")
+
+
 def main(argv: list[str] | None = None) -> int:
+    configure_output()
     try:
         return run(sys.argv[1:] if argv is None else argv)
     except GossipError as exc:

@@ -111,7 +111,7 @@ The resume prompt is the text form without the `## ATTACHMENT DATA` section. For
 
 ## 8. Command-line behaviour (reference tools)
 
-Commands: `create`, `resume`, `info`, `validate`, `convert`, `extract`. Exit codes: 0 success, 2 usage, 3 read or write failure, 4 invalid file, 5 attachment could not be added, 6 attachment could not be extracted. Errors are printed as one line, `gossip: error: <message>`, on standard error. Output files are never replaced without `--force`, and an output path that is a symbolic link is refused (exit 3), with or without `--force`.
+Commands: `create`, `resume`, `info`, `validate`, `convert`, `extract`. Exit codes: 0 success, 2 usage, 3 read or write failure, 4 invalid file, 5 attachment could not be added, 6 attachment could not be extracted. Errors are printed as one line, `gossip: error: <message>`, on standard error. Output files are never replaced without `--force`, and an output path that is a symbolic link is refused (exit 3), with or without `--force`. With `--force`, an output file with multiple hard links is also refused (exit 3; exit 6 for `extract`). Command-line output is UTF-8.
 
 ## 9. Relation to other formats
 
