@@ -1,6 +1,6 @@
 # Authors
 
-Gossip was created by **Michael L. McKnight** (ML), ML Innovations Research Lab, Pheba, Mississippi.
+Gossip was created by **Michael L. McKnight** (ML), ML Innovations Research Lab.
 
 ## Contributors
 
