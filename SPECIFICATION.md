@@ -1,6 +1,6 @@
 # Gossip File Format, version 1.1
 
-Status: stable · Applies to: Gossip 1.1.0 (Python, Rust, SCRAWL and browser editions)
+Status: stable · Applies to: Gossip 1.1.1 (Python, Rust, SCRAWL and browser editions)
 Author: Michael L. McKnight, ML Innovations Research Lab · Contributor: Korg (AI assistant)
 
 This document says exactly what a Gossip file is, so that any program can read and write one. The words MUST, MUST NOT and MAY are used as in RFC 2119. When this text and the reference code disagree, that is a bug; please report it.
@@ -111,7 +111,7 @@ The resume prompt is the text form without the `## ATTACHMENT DATA` section. For
 
 ## 8. Command-line behaviour (reference tools)
 
-Commands: `create`, `resume`, `info`, `validate`, `convert`, `extract`. Exit codes: 0 success, 2 usage, 3 read or write failure, 4 invalid file, 5 attachment could not be added, 6 attachment could not be extracted. Errors are printed as one line, `gossip: error: <message>`, on standard error. Output files are never replaced without `--force`.
+Commands: `create`, `resume`, `info`, `validate`, `convert`, `extract`. Exit codes: 0 success, 2 usage, 3 read or write failure, 4 invalid file, 5 attachment could not be added, 6 attachment could not be extracted. Errors are printed as one line, `gossip: error: <message>`, on standard error. Output files are never replaced without `--force`, and an output path that is a symbolic link is refused (exit 3), with or without `--force`.
 
 ## 9. Relation to other formats
 

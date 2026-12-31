@@ -35,7 +35,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
-__version__ = "1.1.0"
+__version__ = "1.1.1"
 FORMAT_VERSION = "1.1"
 READABLE_VERSIONS = ("1.0", "1.1")
 CREATED_BY = "Gossip v1.1"
@@ -1086,12 +1086,17 @@ def read_input(filepath: str | os.PathLike[str]) -> bytes:
 
 
 def write_output(path: str, content: str, force: bool) -> None:
+    if os.path.islink(path):
+        raise GossipError(f"{path}: is a symbolic link; refusing to write through it", Kind.WRITE)
     if os.path.isdir(path):
         raise GossipError(f"{path}: is a directory", Kind.WRITE)
     if not force and os.path.lexists(path):
         raise GossipError(f"{path}: already exists (use --force to replace it)", Kind.WRITE)
+    # Open without following a symbolic link, so a link swapped in after the check is refused too.
+    flags = os.O_WRONLY | os.O_CREAT | (os.O_TRUNC if force else os.O_EXCL) | getattr(os, "O_NOFOLLOW", 0)
     try:
-        with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        fd = os.open(path, flags, 0o666)
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(content)
     except OSError:
         raise GossipError(f"{path}: could not write the file", Kind.WRITE) from None

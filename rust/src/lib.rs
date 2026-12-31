@@ -11,7 +11,7 @@ use serde::Serialize;
 use serde_json::{Map, Value};
 use std::fmt;
 
-pub const VERSION: &str = "1.1.0";
+pub const VERSION: &str = "1.1.1";
 pub const FORMAT_VERSION: &str = "1.1";
 pub const CREATED_BY: &str = "Gossip v1.1";
 pub const MAX_FILE_BYTES: u64 = 64 * 1024 * 1024;

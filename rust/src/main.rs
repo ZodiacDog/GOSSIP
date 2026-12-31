@@ -172,8 +172,51 @@ fn load(path: &str) -> R<Record> {
     parse_bytes(&data).map_err(|e| GossipError::new(format!("{}: {}", path, e.message), e.kind))
 }
 
+fn no_follow(opts: &mut fs::OpenOptions) {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        // Linux uses a different O_NOFOLLOW value on these architectures.
+        #[cfg(all(
+            target_os = "linux",
+            any(
+                target_arch = "arm",
+                target_arch = "aarch64",
+                target_arch = "powerpc",
+                target_arch = "powerpc64",
+                target_arch = "m68k"
+            )
+        ))]
+        opts.custom_flags(0o100000); // O_NOFOLLOW
+        #[cfg(all(
+            target_os = "linux",
+            not(any(
+                target_arch = "arm",
+                target_arch = "aarch64",
+                target_arch = "powerpc",
+                target_arch = "powerpc64",
+                target_arch = "m68k"
+            ))
+        ))]
+        opts.custom_flags(0o400000); // O_NOFOLLOW
+        #[cfg(target_os = "macos")]
+        opts.custom_flags(0x0100); // O_NOFOLLOW
+    }
+    #[cfg(not(unix))]
+    let _ = opts;
+}
+
 fn write_output(path: &str, content: &str, force: bool) -> R<()> {
     let p = Path::new(path);
+    if fs::symlink_metadata(p)
+        .map(|m| m.file_type().is_symlink())
+        .unwrap_or(false)
+    {
+        return Err(GossipError::new(
+            format!("{}: is a symbolic link; refusing to write through it", path),
+            Kind::Write,
+        ));
+    }
     if p.is_dir() {
         return Err(GossipError::new(
             format!("{}: is a directory", path),
@@ -186,7 +229,16 @@ fn write_output(path: &str, content: &str, force: bool) -> R<()> {
             Kind::Write,
         ));
     }
-    fs::write(p, content.as_bytes())
+    let mut opts = fs::OpenOptions::new();
+    opts.write(true);
+    if force {
+        opts.create(true).truncate(true);
+    } else {
+        opts.create_new(true);
+    }
+    no_follow(&mut opts);
+    opts.open(p)
+        .and_then(|mut f| f.write_all(content.as_bytes()))
         .map_err(|_| GossipError::new(format!("{}: could not write the file", path), Kind::Write))
 }
 
@@ -454,13 +506,10 @@ fn real_main(argv: &[String]) -> R<u32> {
             } else {
                 opts.create_new(true);
             }
+            no_follow(&mut opts);
             #[cfg(unix)]
             {
                 use std::os::unix::fs::OpenOptionsExt;
-                #[cfg(target_os = "linux")]
-                opts.custom_flags(0o400000); // O_NOFOLLOW
-                #[cfg(target_os = "macos")]
-                opts.custom_flags(0x0100); // O_NOFOLLOW
                 opts.mode(0o644);
             }
             let fail = || GossipError::new(format!("{}: could not write the attachment", dest), Kind::Extract);

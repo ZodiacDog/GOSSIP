@@ -66,7 +66,7 @@ fn make(dir: &Path, name: &str, extra: &[&str]) -> PathBuf {
 #[test]
 fn version_and_usage() {
     let o = gossip(&["--version"]);
-    assert_eq!(String::from_utf8_lossy(&o.stdout), "gossip 1.1.0\n");
+    assert_eq!(String::from_utf8_lossy(&o.stdout), "gossip 1.1.1\n");
     assert_eq!(gossip(&[]).status.code(), Some(2));
     let o = gossip(&["bogus"]);
     assert_eq!(o.status.code(), Some(2));
@@ -220,4 +220,77 @@ fn invalid_files_exit_4_with_one_clean_line() {
     }
     let o = gossip(&["info", s(&d.join("missing"))]);
     assert_eq!(o.status.code(), Some(3));
+}
+
+#[cfg(unix)]
+#[test]
+fn output_symlinks_are_refused() {
+    let d = tmp();
+    let source = make(&d, "source.gossip", &[]);
+    let live = d.join("live");
+    fs::write(&live, "keep me").unwrap();
+    let missing = d.join("missing");
+    let dir = d.join("dir");
+    fs::create_dir(&dir).unwrap();
+
+    for (i, target) in [&live, &missing, &dir].iter().enumerate() {
+        let link = d.join(format!("link-{}.gossip", i));
+        std::os::unix::fs::symlink(target, &link).unwrap();
+        let commands = [
+            vec![
+                "create",
+                "--topic",
+                "t",
+                "--summary",
+                "s",
+                "--output",
+                s(&link),
+            ],
+            vec!["resume", s(&source), "--output", s(&link)],
+            vec!["convert", s(&source), "--to", "txt", "--output", s(&link)],
+        ];
+        for command in commands {
+            for force in [false, true] {
+                let mut args = command.clone();
+                if force {
+                    args.push("--force");
+                }
+                let o = gossip(&args);
+                assert_eq!(o.status.code(), Some(3), "{}", err(&o));
+                assert!(o.stdout.is_empty());
+                assert_eq!(
+                    err(&o),
+                    format!(
+                        "gossip: error: {}: is a symbolic link; refusing to write through it\n",
+                        s(&link)
+                    )
+                );
+                assert!(fs::symlink_metadata(&link)
+                    .unwrap()
+                    .file_type()
+                    .is_symlink());
+            }
+        }
+    }
+    assert_eq!(fs::read_to_string(&live).unwrap(), "keep me");
+    assert!(!missing.exists());
+
+    // A symbolic link in a parent folder is still allowed, and regular files can be replaced.
+    let parent = d.join("parent");
+    std::os::unix::fs::symlink(&dir, &parent).unwrap();
+    let out = parent.join("out.gossip");
+    let o = gossip(&["convert", s(&source), "--to", "json", "--output", s(&out)]);
+    assert_eq!(o.status.code(), Some(0), "{}", err(&o));
+    fs::write(&out, "old content".repeat(1000)).unwrap();
+    let o = gossip(&[
+        "convert",
+        s(&source),
+        "--to",
+        "json",
+        "--output",
+        s(&out),
+        "--force",
+    ]);
+    assert_eq!(o.status.code(), Some(0), "{}", err(&o));
+    assert_eq!(fs::read(&out).unwrap(), fs::read(&source).unwrap());
 }

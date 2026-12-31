@@ -34,7 +34,7 @@ def make(tmp_path, name="a.gossip", *extra):
 
 def test_version_and_help():
     p = gossip("--version")
-    assert p.returncode == 0 and p.stdout.strip() == "gossip 1.1.0"
+    assert p.returncode == 0 and p.stdout.strip() == "gossip 1.1.1"
     p = gossip()
     assert p.returncode == 2 and "usage:" in p.stderr
     p = gossip("--help")

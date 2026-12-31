@@ -6,7 +6,7 @@ Gossip saves a short summary of a conversation (what you talked about, what you 
 
 It helps when you hit a usage limit, when a chat breaks, or when you simply want a second opinion from a different assistant without explaining everything again.
 
-Version 1.1.0 · MIT license · created by Michael L. McKnight, ML Innovations Research Lab
+Version 1.1.1 · MIT license · created by Michael L. McKnight, ML Innovations Research Lab
 
 ---
 
@@ -110,6 +110,7 @@ Files made by Gossip 1.0 still open. Version 1.0 text files (the older layout) o
 ## Safety
 
 - **The browser tool never treats file contents as web code.** Everything from a file or the form is shown as plain text, and a strict Content Security Policy blocks any script except the tool's own. Both protections are tested separately in headless Chrome.
+- **Output files are never written through symbolic links.** create, resume, convert and save refuse an output path that is a symbolic link, even with --force, including dangling links.
 - **Attachments cannot escape their folder.** Names with `/`, `\`, `.` or `..` are rejected when a file is opened. Extracting refuses to overwrite files (unless `--force`) and never writes through a symbolic link.
 - **Every file is checked when it is opened**, with a clear message naming the first problem. Files over 64 MiB and attachments over 32 MiB are refused.
 - Gossip files are not encrypted. Do not put passwords or secrets in them.

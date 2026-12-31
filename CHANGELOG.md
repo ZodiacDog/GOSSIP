@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1 (2026-12-30)
+
+### Security
+- create, resume and convert with --output, and the Python save() method, refuse to write through a symbolic link, in the Python, Rust and SCRAWL editions. The exit code is 3, with or without --force, and the link's target is left unchanged. Previously --force overwrote the target, or created it when the link was dangling.
+- Rust edition: open output files and extracted attachments with the correct O_NOFOLLOW value on ARM, AArch64, PowerPC and m68k Linux.
+
 ## 1.1.0 (2026-12-17)
 
 A safety, correctness and honesty release, plus Rust and SCRAWL editions.
