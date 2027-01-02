@@ -1,5 +1,7 @@
 # Gossip
 
+Website: [ML Innovations Research Lab](https://mlinnovationsllc.com) | [This project on the lab website](https://mlinnovationsllc.com/tools/gossip/)
+
 **Carry an AI conversation from one assistant to another.**
 
 Gossip saves a short summary of a conversation (what you talked about, what you decided, what is still open, and any files you shared) in one small file. Open that file in another AI (Claude, ChatGPT, Gemini, Grok, or anything else that reads text) and pick up where you left off.
